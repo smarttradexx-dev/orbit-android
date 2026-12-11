@@ -16,7 +16,7 @@ jobs:
       - name: Unzip Orbit-source.zip
         run: |
           unzip -q Orbit-source.zip -d extracted
-          ls -la extracted
+          find extracted -maxdepth 4
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -27,14 +27,19 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Locate Android project and Build APK
+      - name: Build APK with Gradle
         run: |
-          ANDROID_DIR=$(find extracted -name "gradlew" -printf "%h\n" | head -n 1)
-          echo "Found Android project at: $ANDROID_DIR"
+          ANDROID_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
+          echo "Project directory: $ANDROID_DIR"
           cd "$ANDROID_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk $GITHUB_WORKSPACE/Orbit.apk
+          if [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
+          APK_FILE=$(find . -name "*.apk" | head -n 1)
+          cp "$APK_FILE" $GITHUB_WORKSPACE/Orbit.apk
 
       - name: Upload Orbit APK
         uses: actions/upload-artifact@v4
