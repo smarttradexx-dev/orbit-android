@@ -1,0 +1,43 @@
+name: Build Orbit APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Unzip Orbit-source.zip
+        run: |
+          unzip -q Orbit-source.zip -d extracted
+          ls -la extracted
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Locate Android project and Build APK
+        run: |
+          ANDROID_DIR=$(find extracted -name "gradlew" -printf "%h\n" | head -n 1)
+          echo "Found Android project at: $ANDROID_DIR"
+          cd "$ANDROID_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk $GITHUB_WORKSPACE/Orbit.apk
+
+      - name: Upload Orbit APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orbit-APK
+          path: Orbit.apk
