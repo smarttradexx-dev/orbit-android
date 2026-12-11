@@ -24,9 +24,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Build APK with Gradle
         run: |
           ANDROID_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
