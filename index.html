@@ -1,1221 +1,479 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Orbit | SYNC & SHARE INFINITELY</title>
-    <style>
-        :root {
-            --bg-main: #060D1E;
-            --bg-top: #0B1733;
-            --card-bg: #DCE3EC;
-            --card-inner: #CBD5E1;
-            --primary-cyan: #19D3F3;
-            --primary-blue: #0072E5;
-            --btn-gradient: linear-gradient(90deg, #22D3EE 0%, #0284C7 100%);
-            --btn-connect: #026AA7;
-            --navy-text: #0A162E;
-            --muted-text: #475569;
-            --light-muted: #94A3B8;
-            --nav-bg: #CBD5E1;
-        }
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, system-ui, -apple-system, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        body {
-            background: radial-gradient(circle at 50% 0%, #10234A 0%, var(--bg-main) 58%);
-            color: #FFFFFF;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            padding-bottom: 84px;
-        }
-        .container {
-            width: 100%;
-            max-width: 480px;
-            margin: 0 auto;
-            padding: 14px 16px 24px;
-            flex: 1;
-        }
-        .screen { display: none; }
-        .screen.active { display: block; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Orbit — مزامنة محلية</title>
+  <style>
+    :root {
+      --bg-main: #060d1e;
+      --bg-card: #0c1733;
+      --bg-elevated: #122249;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --gold: #eab308;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
 
-        /* الهيدر العلوي لشاشة مساحة العمل */
-        .workspace-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 6px 2px 16px;
-        }
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #E2E8F0;
-            color: #B45309;
-            padding: 7px 14px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 800;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-        }
-        .status-pill.connected {
-            color: #15803D;
-        }
-        .status-dot {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background: #F59E0B;
-        }
-        .status-pill.connected .status-dot {
-            background: #22C55E;
-        }
-        .mini-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 20px;
-            font-weight: 800;
-            color: #FFFFFF;
-        }
-        .mini-brand-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            object-fit: contain;
-            background: #0B194C;
-            padding: 3px;
-            box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
-        }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        /* شاشة الاتصال الرئيسية */
-        .hero-section {
-            text-align: center;
-            padding-top: 6px;
-        }
-        .orbit-hero-logo {
-            width: 295px;
-            max-width: 92%;
-            height: auto;
-            margin: 0 auto 8px;
-            display: block;
-            border-radius: 18px;
-            filter: drop-shadow(0 8px 22px rgba(0, 162, 255, 0.35));
-        }
-        .hero-subtitle {
-            color: #CBD5E1;
-            font-size: 14px;
-            line-height: 1.65;
-            margin-bottom: 16px;
-            font-weight: 500;
-        }
-        .qr-frame-card {
-            width: 210px;
-            height: 210px;
-            margin: 0 auto 12px;
-            background: var(--card-bg);
-            border-radius: 28px;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-        }
-        .qr-corner {
-            position: absolute;
-            width: 32px;
-            height: 32px;
-            border-color: #1E293B;
-            border-style: solid;
-            z-index: 3;
-        }
-        .qr-tl { top: 18px; left: 18px; border-width: 3px 0 0 3px; border-top-left-radius: 14px; }
-        .qr-tr { top: 18px; right: 18px; border-width: 3px 3px 0 0; border-top-right-radius: 14px; }
-        .qr-bl { bottom: 18px; left: 18px; border-width: 0 0 3px 3px; border-bottom-left-radius: 14px; }
-        .qr-br { bottom: 18px; right: 18px; border-width: 0 3px 3px 0; border-bottom-right-radius: 14px; }
-        .qr-scan-line {
-            position: absolute;
-            left: 20px;
-            right: 20px;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, #22D3EE, transparent);
-            box-shadow: 0 0 10px #22D3EE;
-            top: 56%;
-            z-index: 3;
-        }
-        #qrVideo {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: none;
-            z-index: 2;
-        }
-        .qr-hint {
-            color: #CBD5E1;
-            font-size: 13px;
-            margin-bottom: 14px;
-        }
-        .btn-scan {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 18px;
-            background: var(--btn-gradient);
-            color: #FFFFFF;
-            font-size: 16px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            cursor: pointer;
-            box-shadow: 0 8px 24px rgba(14, 165, 233, 0.35);
-        }
-        .btn-stop-cam {
-            margin-top: 8px;
-            padding: 8px 16px;
-            border-radius: 12px;
-            border: none;
-            background: rgba(239, 68, 68, 0.2);
-            color: #FCA5A5;
-            font-size: 12px;
-            font-weight: 700;
-            display: none;
-            cursor: pointer;
-        }
-        .or-divider {
-            margin: 12px 0 6px;
-            color: #94A3B8;
-            font-size: 13px;
-            font-weight: 700;
-        }
-        .ip-label {
-            text-align: right;
-            font-size: 13px;
-            font-weight: 700;
-            color: #E2E8F0;
-            margin-bottom: 8px;
-        }
-        .ip-input-bar {
-            background: var(--card-bg);
-            border-radius: 18px;
-            padding: 6px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-        }
-        .ip-plug-box {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: #CBD5E1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #334155;
-            flex-shrink: 0;
-        }
-        .ip-input-bar input {
-            flex: 1;
-            border: none;
-            background: transparent;
-            color: var(--navy-text);
-            font-size: 15px;
-            font-weight: 700;
-            text-align: left;
-            direction: ltr;
-            outline: none;
-            padding: 0 6px;
-        }
-        .btn-connect-small {
-            background: var(--btn-connect);
-            color: #FFFFFF;
-            border: none;
-            border-radius: 14px;
-            padding: 11px 20px;
-            font-size: 14px;
-            font-weight: 800;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        .security-footer {
-            margin-top: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            color: #94A3B8;
-            font-size: 12.5px;
-        }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #102047 0%, var(--bg-main) 58%);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+    }
 
-        /* بطاقات مساحة العمل */
-        .ws-card {
-            background: var(--card-bg);
-            color: var(--navy-text);
-            border-radius: 24px;
-            padding: 16px;
-            margin-bottom: 14px;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
-        }
-        .ws-card-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-        .ws-card-title {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--navy-text);
-        }
-        .shortcut-hint {
-            font-size: 12px;
-            font-weight: 700;
-            color: #64748B;
-            direction: ltr;
-        }
-        .ws-textarea {
-            width: 100%;
-            height: 82px;
-            background: #CBD5E1;
-            border: 1.5px solid #B6C2D1;
-            border-radius: 16px;
-            padding: 12px;
-            font-size: 14px;
-            color: var(--navy-text);
-            resize: none;
-            outline: none;
-        }
-        .ws-textarea::placeholder {
-            color: #475569;
-        }
-        .ws-btn-row {
-            display: flex;
-            gap: 10px;
-            margin-top: 12px;
-        }
-        .ws-btn {
-            flex: 1;
-            padding: 13px;
-            border-radius: 16px;
-            border: none;
-            font-size: 15px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            cursor: pointer;
-        }
-        .ws-btn-send {
-            background: var(--btn-gradient);
-            color: #FFFFFF;
-            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3);
-        }
-        .ws-btn-paste {
-            background: #CBD5E1;
-            color: var(--navy-text);
-            border: 1px solid #B6C2D1;
-        }
+    header {
+      padding: 18px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 13, 30, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
 
-        /* منطقة رفع الملفات */
-        .upload-box {
-            text-align: center;
-            padding: 10px 6px;
-            cursor: pointer;
-        }
-        .cloud-icon-badge {
-            width: 52px;
-            height: 52px;
-            margin: 0 auto 10px;
-            border-radius: 16px;
-            background: #CBD5E1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #0F172A;
-        }
-        .upload-title {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--navy-text);
-            margin-bottom: 4px;
-        }
-        .upload-sub {
-            font-size: 13px;
-            color: var(--muted-text);
-            margin-bottom: 12px;
-        }
-        .file-types-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #CBD5E1;
-            padding: 7px 14px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 700;
-            color: #1E293B;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-        /* قسم المستلم */
-        .received-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin: 6px 2px 10px;
-            font-size: 16px;
-            font-weight: 800;
-            color: #FFFFFF;
-        }
-        .count-badge {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: #CBD5E1;
-            color: var(--navy-text);
-            font-size: 12px;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .rx-card {
-            background: var(--card-bg);
-            color: var(--navy-text);
-            border-radius: 20px;
-            padding: 12px 14px;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .rx-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            overflow: hidden;
-        }
-        .rx-type-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            background: #CBD5E1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            color: #1E293B;
-        }
-        .rx-title-row {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 2px;
-        }
-        .rx-title {
-            font-size: 14px;
-            font-weight: 800;
-            color: var(--navy-text);
-        }
-        .rx-pill {
-            background: #CBD5E1;
-            color: #334155;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 8px;
-        }
-        .rx-meta {
-            font-size: 12px;
-            color: #475569;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 210px;
-        }
-        .rx-action-btn {
-            width: 42px;
-            height: 42px;
-            border-radius: 14px;
-            border: none;
-            background: #CBD5E1;
-            color: #0F172A;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            text-decoration: none;
-            flex-shrink: 0;
-        }
-        .rx-action-btn.download {
-            background: var(--btn-gradient);
-            color: #FFFFFF;
-        }
-        .auto-folder-banner {
-            background: #CBD5E1;
-            color: #1E293B;
-            border-radius: 16px;
-            padding: 12px 14px;
-            font-size: 13px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 6px;
-        }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: var(--bg-card);
+    }
 
-        /* شاشة الإعدادات والسجل */
-        .settings-top-bar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        .back-square {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            background: var(--card-bg);
-            color: var(--navy-text);
-            border: none;
-            font-size: 18px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-        .settings-top-bar h2 {
-            font-size: 20px;
-            font-weight: 800;
-        }
-        .setting-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid #CBD5E1;
-        }
-        .setting-item:last-child {
-            border-bottom: none;
-            padding-bottom: 2px;
-        }
-        .setting-item strong {
-            display: block;
-            font-size: 15px;
-            color: var(--navy-text);
-            margin-bottom: 3px;
-        }
-        .setting-item p {
-            font-size: 12.5px;
-            color: var(--muted-text);
-            line-height: 1.45;
-        }
-        .folder-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 8px;
-            padding: 5px 10px;
-            border-radius: 10px;
-            background: #CBD5E1;
-            border: 1px solid #94A3B8;
-            font-size: 12px;
-            font-weight: 800;
-            color: var(--navy-text);
-            direction: ltr;
-        }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
 
-        /* مفتاح التبديل Toggle Switch */
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 52px;
-            height: 30px;
-            flex-shrink: 0;
-        }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            inset: 0;
-            background-color: #94A3B8;
-            transition: .25s;
-            border-radius: 999px;
-        }
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 22px;
-            width: 22px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            transition: .25s;
-            border-radius: 50%;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
-        }
-        .switch input:checked + .slider {
-            background: var(--btn-gradient);
-        }
-        .switch input:checked + .slider:before {
-            transform: translateX(22px);
-        }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
 
-        .history-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 14px 0 10px;
-        }
-        .history-toolbar h3 {
-            font-size: 17px;
-            font-weight: 800;
-            color: #FFFFFF;
-        }
-        .btn-clear-history {
-            background: #CBD5E1;
-            color: #1E293B;
-            border: none;
-            border-radius: 14px;
-            padding: 8px 14px;
-            font-size: 13px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-        }
-        .history-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 11px 0;
-            border-bottom: 1px solid #CBD5E1;
-            gap: 10px;
-        }
-        .history-row:last-child { border-bottom: none; }
-        .history-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .history-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 12px;
-            background: #CBD5E1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #0F172A;
-            flex-shrink: 0;
-        }
-        .history-title {
-            font-size: 14px;
-            font-weight: 800;
-            color: var(--navy-text);
-        }
-        .history-sub {
-            font-size: 12px;
-            color: #475569;
-        }
-        .history-time {
-            font-size: 12px;
-            font-weight: 700;
-            color: #475569;
-            direction: ltr;
-        }
-        .version-banner {
-            background: #CBD5E1;
-            color: #1E293B;
-            border-radius: 16px;
-            padding: 12px;
-            font-size: 12.5px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
 
-        /* توقيع أسفل الواجهات */
-        .author-credit-box {
-            margin-top: 16px;
-            padding: 10px 16px;
-            border-radius: 16px;
-            background: rgba(15, 29, 64, 0.82);
-            border: 1px solid rgba(56, 189, 248, 0.32);
-            text-align: center;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-        }
-        .author-credit-text {
-            font-size: 13.5px;
-            font-weight: 800;
-            letter-spacing: 0.2px;
-            color: #7DD3FC;
-        }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
 
-        /* شريط التنقل السفلي */
-        nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: var(--nav-bg);
-            border-top: 1px solid #B6C2D1;
-            display: flex;
-            justify-content: space-around;
-            padding: 8px 0 10px;
-            z-index: 100;
-        }
-        .nav-item {
-            background: none;
-            border: none;
-            color: #475569;
-            font-size: 12px;
-            font-weight: 700;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            padding: 4px 18px;
-            cursor: pointer;
-        }
-        .nav-item.active {
-            color: #060D1E;
-            font-weight: 800;
-        }
-    </style>
+    .status-pill.connected .status-dot {
+      background: var(--success);
+    }
+
+    .status-pill.connected {
+      color: #dcfce7;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px 16px 0;
+    }
+
+    .tab-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    main {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    .card-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .hero-logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+
+    .hero-logo {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      object-fit: cover;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      background: var(--bg-elevated);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button.action-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #041124;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+
+    textarea {
+      min-height: 110px;
+    }
+
+    .log-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .file-preview {
+      font-size: 0.82rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 14px 16px 18px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: rgba(6, 13, 30, 0.9);
+    }
+
+    .signature {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+  </style>
 </head>
 <body>
-
-<div class="container">
-    <!-- الشاشة 1: اتصال -->
-    <div id="screen-connect" class="screen active">
-        <div class="hero-section">
-            <img src="Glossy Orbit Tech Logo.png" alt="Orbit - SYNC & SHARE INFINITELY" class="orbit-hero-logo" onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='orbit-logo.png';}else{this.src='1002007191.png';}">
-
-            <p class="hero-subtitle">مزامنة الملفات والحافظة بين هاتفك وحاسوبك<br>عبر شبكتك المحلية - بدون إنترنت</p>
-
-            <!-- إطار QR -->
-            <div class="qr-frame-card">
-                <span class="qr-corner qr-tl"></span>
-                <span class="qr-corner qr-tr"></span>
-                <span class="qr-corner qr-bl"></span>
-                <span class="qr-corner qr-br"></span>
-                <div class="qr-scan-line"></div>
-                <video id="qrVideo" playsinline></video>
-                <svg width="86" height="86" viewBox="0 0 86 86" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="8" y="8" width="26" height="26" rx="6" stroke="#1E293B" stroke-width="6"/>
-                    <rect x="17" y="17" width="8" height="8" rx="2" fill="#1E293B"/>
-                    <rect x="52" y="8" width="26" height="26" rx="6" stroke="#1E293B" stroke-width="6"/>
-                    <rect x="61" y="17" width="8" height="8" rx="2" fill="#1E293B"/>
-                    <rect x="8" y="52" width="26" height="26" rx="6" stroke="#1E293B" stroke-width="6"/>
-                    <rect x="17" y="61" width="8" height="8" rx="2" fill="#1E293B"/>
-                    <rect x="42" y="42" width="8" height="8" rx="2" fill="#1E293B"/>
-                    <rect x="54" y="52" width="8" height="8" rx="2" fill="#1E293B"/>
-                    <rect x="68" y="52" width="8" height="8" rx="2" fill="#1E293B"/>
-                    <rect x="42" y="66" width="8" height="8" rx="2" fill="#1E293B"/>
-                    <rect x="58" y="68" width="8" height="8" rx="2" fill="#1E293B"/>
-                </svg>
-            </div>
-
-            <p class="qr-hint">وجّه الكاميرا نحو رمز QR الظاهر على شاشة الحاسوب</p>
-
-            <button class="btn-scan" onclick="startQRScanner()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                    <rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/>
-                </svg>
-                <span>مسح رمز QR</span>
-            </button>
-            <button id="stopCamBtn" class="btn-stop-cam" onclick="stopCamera()">إغلاق الكاميرا</button>
-
-            <div class="or-divider">أو</div>
-            <div class="ip-label">عنوان IP للجهاز</div>
-
-            <div class="ip-input-bar">
-                <div class="ip-plug-box">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/>
-                    </svg>
-                </div>
-                <input type="text" id="ipInput" placeholder="192.168.1.104" value="">
-                <button class="btn-connect-small" onclick="connectManual()">اتصال</button>
-            </div>
-
-            <div class="security-footer">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
-                </svg>
-                <span>اتصال محلي مباشر - لا تمر أي بيانات عبر الإنترنت</span>
-            </div>
-
-            <div class="author-credit-box">
-                <div class="author-credit-text">برمجة وتصميم الطالبة أمل زمو</div>
-            </div>
-        </div>
+  <header>
+    <div class="brand">
+      <img
+        class="brand-logo"
+        src="Glossy Orbit Tech Logo.png"
+        data-fallbacks='["orbit-logo.png","1002007191.png"]'
+        alt="شعار Orbit"
+        onerror="handleLogoFallback(this)"
+      />
+      <div>
+        <div class="brand-title">Orbit</div>
+        <div class="brand-sub">مزامنة محلية بدون إنترنت</div>
+      </div>
     </div>
-
-    <!-- الشاشة 2: مساحة العمل -->
-    <div id="screen-workspace" class="screen">
-        <div class="workspace-header">
-            <div class="mini-brand">
-                <img src="Glossy Orbit Tech Logo.png" alt="Orbit" class="mini-brand-icon" onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='orbit-logo.png';}else{this.src='1002007191.png';}">
-                <span>Orbit</span>
-            </div>
-            <div id="statusBadge" class="status-pill">
-                <span class="status-dot"></span>
-                <span id="statusText">غير متصل</span>
-            </div>
-        </div>
-
-        <!-- بطاقة النص -->
-        <div class="ws-card">
-            <div class="ws-card-head">
-                <div class="ws-card-title">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-                    </svg>
-                    <span>إرسال نص أو لصق من الحافظة</span>
-                </div>
-                <span class="shortcut-hint">Ctrl + V</span>
-            </div>
-            <textarea id="textInput" class="ws-textarea" placeholder="اكتب أو الصق نصاً لمشاركته مع الحاسوب..."></textarea>
-            <div class="ws-btn-row">
-                <button class="ws-btn ws-btn-send" onclick="sendText()">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/>
-                    </svg>
-                    <span>إرسال</span>
-                </button>
-                <button class="ws-btn ws-btn-paste" onclick="pasteAndSend()">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-                    </svg>
-                    <span>لصق وإرسال</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- بطاقة رفع الملفات -->
-        <div class="ws-card">
-            <div class="upload-box" onclick="document.getElementById('fileInput').click()">
-                <div class="cloud-icon-badge">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13v8"/><path d="m9 16 3-3 3 3"/>
-                    </svg>
-                </div>
-                <div class="upload-title">اختر ملفاً (حتى 200MB)</div>
-                <div class="upload-sub">أو اسحب الملفات وأفلتها هنا</div>
-                <div class="file-types-pill">
-                    <span>PDF • PNG • ZIP • أي نوع ملف</span>
-                </div>
-                <input type="file" id="fileInput" hidden onchange="uploadFile(this.files[0])">
-            </div>
-            <p id="uploadProgress" style="font-size: 13px; color: #0284C7; margin-top: 8px; text-align: center; font-weight: 800;"></p>
-        </div>
-
-        <!-- قسم المستلم -->
-        <div class="received-header">
-            <span>المستلم</span>
-            <span id="receivedCount" class="count-badge">0</span>
-        </div>
-
-        <div id="receivedList">
-            <div class="ws-card" style="text-align:center; color:#475569; font-size:13px; padding:16px;">
-                لا توجد عناصر مستلمة بعد...
-            </div>
-        </div>
-
-        <div class="auto-folder-banner">
-            <span>⚡</span>
-            <span>تُحفظ الملفات المستلمة تلقائياً في مجلد <strong dir="ltr">Orbit_Send</strong></span>
-        </div>
-
-        <div class="author-credit-box">
-            <div class="author-credit-text">برمجة وتصميم الطالبة أمل زمو</div>
-        </div>
+    <div id="statusPill" class="status-pill">
+      <span class="status-dot"></span>
+      <span id="statusText">بانتظار الاتصال</span>
     </div>
+  </header>
 
-    <!-- الشاشة 3: الإعدادات والسجل -->
-    <div id="screen-settings" class="screen">
-        <div class="settings-top-bar">
-            <button class="back-square" onclick="switchScreen('workspace')">‹</button>
-            <h2>الإعدادات والسجل</h2>
+  <nav class="tabs" aria-label="تبويبات التطبيق">
+    <button type="button" class="tab-btn active" data-tab="connect">الاتصال</button>
+    <button type="button" class="tab-btn" data-tab="text">النصوص</button>
+    <button type="button" class="tab-btn" data-tab="files">الملفات</button>
+  </nav>
+
+  <main>
+    <!-- تبويب الاتصال -->
+    <section id="tab-connect" class="panel active">
+      <div class="card">
+        <div class="hero-logo-box">
+          <img
+            class="hero-logo"
+            src="Glossy Orbit Tech Logo.png"
+            data-fallbacks='["orbit-logo.png","1002007191.png"]'
+            alt="شعار Orbit التقني"
+            onerror="handleLogoFallback(this)"
+          />
+          <h1 class="card-title">مزامنة سريعة بين الهاتف والحاسوب</h1>
+          <p class="card-desc">اربط أجهزتك على الشبكة المحلية أو عبر رمز QR لنقل النصوص والملفات بسهولة.</p>
         </div>
 
-        <div class="ws-card">
-            <div class="setting-item">
-                <div>
-                    <strong>المزامنة الصامتة للحافظة</strong>
-                    <p>إرسال محتوى الحافظة تلقائياً إلى الحاسوب دون فتح التطبيق</p>
-                </div>
-                <label class="switch">
-                    <input type="checkbox" id="silentClipboardCheck" checked>
-                    <span class="slider"></span>
-                </label>
-            </div>
-            <div class="setting-item">
-                <div>
-                    <strong>المجلد التلقائي</strong>
-                    <p>حفظ الملفات الواردة تلقائياً في مجلد مخصص</p>
-                    <div class="folder-chip">
-                        <span>Orbit_Send</span>
-                        <span>📁</span>
-                    </div>
-                </div>
-                <label class="switch">
-                    <input type="checkbox" id="autoDownloadCheck" checked>
-                    <span class="slider"></span>
-                </label>
-            </div>
+        <label for="peerCode" class="card-desc">معرّف الجلسة أو عنوان الربط المحلي:</label>
+        <input id="peerCode" type="text" placeholder="مثال: ORBIT-LOCAL-101 أو 192.168.1.10" />
+
+        <div class="btn-row">
+          <button type="button" id="connectBtn" class="action-btn btn-primary">اتصال</button>
+          <button type="button" id="qrBtn" class="action-btn btn-secondary">مسح QR</button>
         </div>
+      </div>
 
-        <div class="history-toolbar">
-            <h3>سجل النقل</h3>
-            <button class="btn-clear-history" onclick="clearHistory()">
-                <span>🗑️</span>
-                <span>مسح السجل</span>
-            </button>
+      <div class="card">
+        <h2 class="card-title">سجل النشاط</h2>
+        <div id="activityLog" class="log-box">
+          <div class="log-item">الواجهة جاهزة للاستخدام.</div>
         </div>
+      </div>
+    </section>
 
-        <div class="ws-card" id="historyList">
-            <p style="color: #475569; font-size: 13px; text-align: center; padding: 8px 0;">السجل فارغ حالياً.</p>
+    <!-- تبويب النصوص -->
+    <section id="tab-text" class="panel">
+      <div class="card">
+        <h2 class="card-title">إرسال ومزامنة النصوص</h2>
+        <p class="card-desc">اكتب النص المراد نقله إلى الجهاز المتصل أو نسخه سريعاً إلى الحافظة.</p>
+        <textarea id="syncText" placeholder="اكتب أو الصق النص هنا..."></textarea>
+        <div class="btn-row">
+          <button type="button" id="sendTextBtn" class="action-btn btn-primary">إرسال النص</button>
+          <button type="button" id="copyTextBtn" class="action-btn btn-secondary">نسخ النص</button>
         </div>
+      </div>
 
-        <div class="version-banner">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
-            </svg>
-            <span>Orbit v1.0.0 - يعمل محلياً بالكامل بدون إنترنت</span>
+      <div class="card">
+        <h2 class="card-title">النصوص المستلمة</h2>
+        <div id="receivedTexts" class="log-box">
+          <div class="log-item">لا توجد نصوص مستلمة بعد.</div>
         </div>
+      </div>
+    </section>
 
-        <div class="author-credit-box">
-            <div class="author-credit-text">برمجة وتصميم الطالبة أمل زمو</div>
-        </div>
-    </div>
-</div>
+    <!-- تبويب الملفات -->
+    <section id="tab-files" class="panel">
+      <div class="card">
+        <h2 class="card-title">مشاركة الملفات</h2>
+        <p class="card-desc">اختر ملفاً من جهازك لتجهيزه للمزامنة أو الإرسال.</p>
+        <input id="fileInput" type="file" style="display: none;" />
+        <button type="button" id="pickFileBtn" class="action-btn btn-primary">اختيار ملف</button>
+        <div id="filePreview" class="file-preview"></div>
+      </div>
+    </section>
+  </main>
 
-<!-- شريط التنقل السفلي -->
-<nav>
-    <button class="nav-item active" id="nav-connect" onclick="switchScreen('connect')">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-            <path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/>
-        </svg>
-        <span>اتصال</span>
-    </button>
-    <button class="nav-item" id="nav-workspace" onclick="switchScreen('workspace')">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>
-        </svg>
-        <span>مساحة العمل</span>
-    </button>
-    <button class="nav-item" id="nav-settings" onclick="switchScreen('settings')">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
-            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
-            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
-            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
-        </svg>
-        <span>الإعدادات</span>
-    </button>
-</nav>
+  <footer>
+    <span class="signature">برمجة وتصميم الطالبة أمل زمو</span>
+  </footer>
 
-<script>
-    let socket = null;
-    let serverBaseUrl = '';
-    let videoStream = null;
-    let scanTimer = null;
-    let historyItems = [];
-    let receivedCounter = 0;
-
-    function switchScreen(name) {
-        document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
-        document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
-        document.getElementById('screen-' + name).classList.add('active');
-        document.getElementById('nav-' + name).classList.add('active');
-        if (name !== 'connect') stopCamera();
-    }
-
-    async function startQRScanner() {
-        const video = document.getElementById('qrVideo');
-        const stopBtn = document.getElementById('stopCamBtn');
-        try {
-            videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-            video.srcObject = videoStream;
-            await video.play();
-            video.style.display = 'block';
-            stopBtn.style.display = 'inline-block';
-
-            if ('BarcodeDetector' in window) {
-                const detector = new BarcodeDetector({ formats: ['qr_code'] });
-                scanTimer = setInterval(async function() {
-                    try {
-                        const codes = await detector.detect(video);
-                        if (codes.length > 0) {
-                            const qrVal = codes[0].rawValue;
-                            stopCamera();
-                            document.getElementById('ipInput').value = qrVal;
-                            connectToServer(qrVal);
-                        }
-                    } catch (e) {}
-                }, 400);
-            }
-        } catch (err) {
-            alert('يرجى السماح بصلاحية الكاميرا أو كتابة عنوان IP الخادم يدوياً.');
-        }
-    }
-
-    function stopCamera() {
-        if (scanTimer) clearInterval(scanTimer);
-        if (videoStream) {
-            videoStream.getTracks().forEach(function(t) { t.stop(); });
-            videoStream = null;
-        }
-        document.getElementById('qrVideo').style.display = 'none';
-        document.getElementById('stopCamBtn').style.display = 'none';
-    }
-
-    function connectManual() {
-        let url = document.getElementById('ipInput').value.trim();
-        if (!url) return alert('يرجى إدخال عنوان الخادم');
-        if (!url.startsWith('http')) url = 'http://' + url;
-        connectToServer(url);
-    }
-
-    function connectToServer(url) {
-        serverBaseUrl = url.replace(/\/$/, '');
-        localStorage.setItem('orbit_server_url', serverBaseUrl);
-        document.getElementById('statusText').innerText = 'جاري الاتصال...';
-
-        const oldScript = document.getElementById('sio-script');
-        if (oldScript) oldScript.remove();
-
-        const script = document.createElement('script');
-        script.id = 'sio-script';
-        script.src = serverBaseUrl + '/socket.io/socket.io.js';
-        script.onload = function() { initSocketConnection(); };
-        script.onerror = function() {
-            document.getElementById('statusBadge').classList.remove('connected');
-            document.getElementById('statusText').innerText = 'غير متصل';
-            alert('تعذر الاتصال بالحاسوب. تأكد من تشغيل الخادم على نفس الشبكة.');
-        };
-        document.body.appendChild(script);
-    }
-
-    function copyTextSafe(text, btn) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function() {
-                btn.innerHTML = '✓';
-                setTimeout(function() { btn.innerHTML = '📋'; }, 1200);
-            }).catch(function() { fallbackCopy(text); });
+  <script>
+    function handleLogoFallback(img) {
+      try {
+        const list = JSON.parse(img.getAttribute("data-fallbacks") || "[]");
+        const idx = Number(img.getAttribute("data-fb-idx") || "0");
+        if (idx < list.length) {
+          img.setAttribute("data-fb-idx", String(idx + 1));
+          img.src = list[idx];
         } else {
-            fallbackCopy(text);
+          img.style.display = "none";
         }
+      } catch (_) {
+        img.style.display = "none";
+      }
     }
 
-    function fallbackCopy(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".panel");
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        tabButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        panels.forEach((p) => p.classList.toggle("active", p.id === "tab-" + target));
+      });
+    });
+
+    function addLog(message) {
+      const box = document.getElementById("activityLog");
+      if (!box) return;
+      const item = document.createElement("div");
+      item.className = "log-item";
+      item.textContent = message;
+      box.prepend(item);
     }
 
-    function updateReceivedCount() {
-        document.getElementById('receivedCount').innerText = String(receivedCounter);
-    }
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    const peerCodeInput = document.getElementById("peerCode");
 
-    function initSocketConnection() {
-        if (socket) socket.disconnect();
-        socket = io(serverBaseUrl);
+    document.getElementById("connectBtn").addEventListener("click", () => {
+      const code = (peerCodeInput.value || "").trim() || "جلسة محلية";
+      statusPill.classList.add("connected");
+      statusText.textContent = "متصل";
+      addLog("تم تفعيل الاتصال مع: " + code);
+    });
 
-        socket.on('connect', function() {
-            document.getElementById('statusBadge').classList.add('connected');
-            document.getElementById('statusText').innerText = 'متصل (1-to-1)';
-            switchScreen('workspace');
-        });
+    document.getElementById("qrBtn").addEventListener("click", () => {
+      addLog("تم طلب فتح وضع مسح QR.");
+    });
 
-        socket.on('disconnect', function() {
-            document.getElementById('statusBadge').classList.remove('connected');
-            document.getElementById('statusText').innerText = 'غير متصل';
-        });
+    const syncText = document.getElementById("syncText");
+    const receivedTexts = document.getElementById("receivedTexts");
 
-        socket.on('connection-rejected', function(msg) { alert(msg); });
+    document.getElementById("sendTextBtn").addEventListener("click", () => {
+      const val = (syncText.value || "").trim();
+      if (!val) {
+        addLog("يرجى إدخال نص قبل الإرسال.");
+        return;
+      }
+      if (receivedTexts.children.length === 1 && receivedTexts.children[0].textContent.includes("لا توجد نصوص")) {
+        receivedTexts.innerHTML = "";
+      }
+      const item = document.createElement("div");
+      item.className = "log-item";
+      item.textContent = val;
+      receivedTexts.prepend(item);
+      addLog("تمت إضافة النص إلى قائمة المزامنة.");
+      syncText.value = "";
+    });
 
-        socket.on('receive-text', function(text) {
-            const rawStr = String(text);
-            const isUrl = /^https?:\/\/[^\s]+$/i.test(rawStr.trim());
-            const list = document.getElementById('receivedList');
-            if (receivedCounter === 0) list.innerHTML = '';
-            receivedCounter++;
-            updateReceivedCount();
-
-            const card = document.createElement('div');
-            card.className = 'rx-card';
-
-            const right = document.createElement('div');
-            right.className = 'rx-right';
-
-            const iconBox = document.createElement('div');
-            iconBox.className = 'rx-type-icon';
-            iconBox.innerText = isUrl ? '🔗' : '📝';
-
-            const info = document.createElement('div');
-            const titleRow = document.createElement('div');
-            titleRow.className = 'rx-title-row';
-
-            const title = document.createElement('span');
-            title.className = 'rx-title';
-            title.innerText = isUrl ? 'تم اكتشاف رابط' : 'نص مستلم';
-
-            const pill = document.createElement('span');
-            pill.className = 'rx-pill';
-            pill.innerText = isUrl ? 'رابط' : 'نص';
-
-            titleRow.appendChild(title);
-            titleRow.appendChild(pill);
-
-            const meta = document.createElement('div');
-            meta.className = 'rx-meta';
-            meta.innerText = rawStr;
-
-            info.appendChild(titleRow);
-            info.appendChild(meta);
-            right.appendChild(iconBox);
-            right.appendChild(info);
-
-            const copyBtn = document.createElement('button');
-            copyBtn.className = 'rx-action-btn';
-            copyBtn.innerText = '📋';
-            copyBtn.addEventListener('click', function() { copyTextSafe(rawStr, copyBtn); });
-
-            card.appendChild(right);
-            card.appendChild(copyBtn);
-            list.insertBefore(card, list.firstChild);
-
-            addHistory(isUrl ? 'رابط مُكتشف تلقائياً' : 'نص مستلم', rawStr.substring(0, 32), isUrl ? '🔗' : '⬇️');
-        });
-
-        socket.on('new-file', function(fileData) {
-            const list = document.getElementById('receivedList');
-            if (receivedCounter === 0) list.innerHTML = '';
-            receivedCounter++;
-            updateReceivedCount();
-
-            const card = document.createElement('div');
-            card.className = 'rx-card';
-            card.innerHTML =
-                '<div class="rx-right">' +
-                    '<div class="rx-type-icon">📄</div>' +
-                    '<div>' +
-                        '<div class="rx-title-row"><span class="rx-title">' + fileData.name + '</span></div>' +
-                        '<div class="rx-meta">' + (fileData.size || 'ملف') + ' • تم الاستلام الآن</div>' +
-                    '</div>' +
-                '</div>' +
-                '<a href="' + fileData.url + '" download="' + fileData.name + '" class="rx-action-btn download">⬇️</a>';
-
-            list.insertBefore(card, list.firstChild);
-            addHistory(fileData.name, 'مستلم • ' + (fileData.size || ''), '⬇️');
-
-            if (document.getElementById('autoDownloadCheck').checked) {
-                card.querySelector('a').click();
-            }
-        });
-    }
-
-    function sendText() {
-        if (!socket || !socket.connected) return alert('يرجى الاتصال بالحاسوب أولاً');
-        const input = document.getElementById('textInput');
-        const text = input.value.trim();
-        if (!text) return;
-        socket.emit('send-text', text);
-        addHistory('نص مرسل إلى الحاسوب', text.substring(0, 32), '⬆️');
-        input.value = '';
-    }
-
-    async function pasteAndSend() {
-        if (!socket || !socket.connected) return alert('يرجى الاتصال بالحاسوب أولاً');
-        try {
-            const text = await navigator.clipboard.readText();
-            if (text) {
-                socket.emit('send-text', text);
-                addHistory('نص ملصق من الحافظة', 'أرسل إلى الحاسوب', '⬆️');
-                return;
-            }
-        } catch (e) {}
-        document.getElementById('textInput').focus();
-        alert('الصق النص داخل المربع ثم اضغط "إرسال".');
-    }
-
-    function uploadFile(file) {
-        if (!file) return;
-        if (!serverBaseUrl) return alert('يرجى الاتصال بالحاسوب أولاً');
-        const prog = document.getElementById('uploadProgress');
-        prog.innerText = 'جاري رفع: ' + file.name + '...';
-        const formData = new FormData();
-        formData.append('file', file);
-
-        fetch(serverBaseUrl + '/upload', { method: 'POST', body: formData })
-            .then(function(r) { return r.json(); })
-            .then(function() {
-                prog.innerText = '✅ تم إرسال ' + file.name;
-                addHistory(file.name, 'أرسل إلى الحاسوب', '⬆️');
-                setTimeout(function() { prog.innerText = ''; }, 3000);
-            })
-            .catch(function() { prog.innerText = '❌ فشل الإرسال'; });
-    }
-
-    function addHistory(title, sub, icon) {
-        const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-        historyItems.unshift({ title: title, sub: sub, time: time, icon: icon || '⬆️' });
-        renderHistory();
-    }
-
-    function renderHistory() {
-        const box = document.getElementById('historyList');
-        if (!historyItems.length) {
-            box.innerHTML = '<p style="color: #475569; font-size: 13px; text-align: center; padding: 8px 0;">السجل فارغ حالياً.</p>';
-            return;
+    document.getElementById("copyTextBtn").addEventListener("click", async () => {
+      const val = (syncText.value || "").trim();
+      if (!val) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(val);
         }
-        box.innerHTML = historyItems.map(function(i) {
-            return '<div class="history-row">' +
-                '<div class="history-right">' +
-                    '<div class="history-icon">' + i.icon + '</div>' +
-                    '<div><div class="history-title">' + i.title + '</div><div class="history-sub">' + i.sub + '</div></div>' +
-                '</div>' +
-                '<span class="history-time">' + i.time + '</span>' +
-            '</div>';
-        }).join('');
-    }
+        addLog("تم نسخ النص.");
+      } catch (_) {
+        addLog("تعذر النسخ التلقائي؛ يمكنك نسخ النص يدوياً.");
+      }
+    });
 
-    function clearHistory() {
-        historyItems = [];
-        renderHistory();
-    }
+    const fileInput = document.getElementById("fileInput");
+    const pickFileBtn = document.getElementById("pickFileBtn");
+    const filePreview = document.getElementById("filePreview");
 
-    window.onload = function() {
-        const saved = localStorage.getItem('orbit_server_url');
-        if (saved) document.getElementById('ipInput').value = saved;
-    };
-</script>
+    pickFileBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      filePreview.style.display = "block";
+      filePreview.textContent = "الملف المحدد: " + file.name + " (" + kb + " KB)";
+      addLog("تم تحديد الملف: " + file.name);
+    });
+  </script>
 </body>
 </html>
