@@ -43,7 +43,6 @@ jobs:
 
           if [ -n "$SRC_HTML" ]; then
             cp "$SRC_HTML" "$MAIN_ASSETS/index.html"
-            echo "Copied $SRC_HTML -> $MAIN_ASSETS/index.html"
           fi
 
           for d in $(find extracted -type d -name "assets"); do
@@ -78,90 +77,48 @@ jobs:
               if [ -n "$PKG_LINE" ]; then
                 printf '%s\n\n' "$PKG_LINE"
               fi
-              cat << 'JAVAEOF'
-import android.app.Activity;
-import android.content.Intent;
-import android.graphics.Color;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Bundle;
-import android.webkit.PermissionRequest;
-import android.webkit.ValueCallback;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-
-public class MainActivity extends Activity {
-    private WebView webView;
-    private ValueCallback<Uri[]> filePathCallback;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        try {
-            if (Build.VERSION.SDK_INT >= 21) {
-                getWindow().setStatusBarColor(Color.parseColor("#060D1E"));
-            }
-            webView = new WebView(this);
-            webView.setBackgroundColor(Color.parseColor("#060D1E"));
-            WebSettings s = webView.getSettings();
-            s.setJavaScriptEnabled(true);
-            s.setDomStorageEnabled(true);
-            s.setAllowFileAccess(true);
-            s.setAllowContentAccess(true);
-            s.setMediaPlaybackRequiresUserGesture(false);
-            if (Build.VERSION.SDK_INT >= 21) {
-                s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-            }
-            webView.setWebViewClient(new WebViewClient());
-            webView.setWebChromeClient(new WebChromeClient() {
-                @Override
-                public void onPermissionRequest(PermissionRequest r) {
-                    try {
-                        if (Build.VERSION.SDK_INT >= 21 && r != null) {
-                            r.grant(r.getResources());
-                        }
-                    } catch (Exception ignored) {}
-                }
-
-                @Override
-                public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
-                    try {
-                        if (filePathCallback != null) {
-                            filePathCallback.onReceiveValue(null);
-                        }
-                        filePathCallback = cb;
-                        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
-                        i.addCategory(Intent.CATEGORY_OPENABLE);
-                        i.setType("*/*");
-                        startActivityForResult(Intent.createChooser(i, "Select File"), 1001);
-                        return true;
-                    } catch (Exception e) {
-                        filePathCallback = null;
-                        return false;
-                    }
-                }
-            });
-            setContentView(webView);
-            webView.loadUrl("file:///android_asset/index.html");
-        } catch (Exception ignored) {}
-    }
-
-    @Override
-    protected void onActivityResult(int req, int res, Intent data) {
-        super.onActivityResult(req, res, data);
-        if (req == 1001 && filePathCallback != null) {
-            Uri[] results = null;
-            if (res == RESULT_OK && data != null && data.getData() != null) {
-                results = new Uri[]{data.getData()};
-            }
-            filePathCallback.onReceiveValue(results);
-            filePathCallback = null;
-        }
-    }
-}
-JAVAEOF
+              printf '%s\n' 'import android.app.Activity;'
+              printf '%s\n' 'import android.content.Intent;'
+              printf '%s\n' 'import android.graphics.Color;'
+              printf '%s\n' 'import android.net.Uri;'
+              printf '%s\n' 'import android.os.Build;'
+              printf '%s\n' 'import android.os.Bundle;'
+              printf '%s\n' 'import android.webkit.PermissionRequest;'
+              printf '%s\n' 'import android.webkit.ValueCallback;'
+              printf '%s\n' 'import android.webkit.WebChromeClient;'
+              printf '%s\n' 'import android.webkit.WebSettings;'
+              printf '%s\n' 'import android.webkit.WebView;'
+              printf '%s\n' 'import android.webkit.WebViewClient;'
+              printf '%s\n\n' 'public class MainActivity extends Activity {'
+              printf '%s\n' '    private WebView webView;'
+              printf '%s\n' '    private ValueCallback<Uri[]> filePathCallback;'
+              printf '%s\n' '    @Override protected void onCreate(Bundle savedInstanceState) {'
+              printf '%s\n' '        super.onCreate(savedInstanceState);'
+              printf '%s\n' '        try {'
+              printf '%s\n' '            if (Build.VERSION.SDK_INT >= 21) getWindow().setStatusBarColor(Color.parseColor("#060D1E"));'
+              printf '%s\n' '            webView = new WebView(this);'
+              printf '%s\n' '            webView.setBackgroundColor(Color.parseColor("#060D1E"));'
+              printf '%s\n' '            WebSettings s = webView.getSettings();'
+              printf '%s\n' '            s.setJavaScriptEnabled(true);'
+              printf '%s\n' '            s.setDomStorageEnabled(true);'
+              printf '%s\n' '            s.setAllowFileAccess(true);'
+              printf '%s\n' '            s.setAllowContentAccess(true);'
+              printf '%s\n' '            s.setMediaPlaybackRequiresUserGesture(false);'
+              printf '%s\n' '            if (Build.VERSION.SDK_INT >= 21) s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);'
+              printf '%s\n' '            webView.setWebViewClient(new WebViewClient());'
+              printf '%s\n' '            webView.setWebChromeClient(new WebChromeClient() {'
+              printf '%s\n' '                @Override public void onPermissionRequest(PermissionRequest r) { try { if (Build.VERSION.SDK_INT >= 21 && r != null) r.grant(r.getResources()); } catch (Exception ignored) {} }'
+              printf '%s\n' '                @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) { try { if (filePathCallback != null) filePathCallback.onReceiveValue(null); filePathCallback = cb; Intent i = new Intent(Intent.ACTION_GET_CONTENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("*/*"); startActivityForResult(Intent.createChooser(i, "Select File"), 1001); return true; } catch (Exception e) { filePathCallback = null; return false; } }'
+              printf '%s\n' '            });'
+              printf '%s\n' '            setContentView(webView);'
+              printf '%s\n' '            webView.loadUrl("file:///android_asset/index.html");'
+              printf '%s\n' '        } catch (Exception ignored) {}'
+              printf '%s\n' '    }'
+              printf '%s\n' '    @Override protected void onActivityResult(int req, int res, Intent data) {'
+              printf '%s\n' '        super.onActivityResult(req, res, data);'
+              printf '%s\n' '        if (req == 1001 && filePathCallback != null) { Uri[] results = null; if (res == RESULT_OK && data != null && data.getData() != null) results = new Uri[]{data.getData()}; filePathCallback.onReceiveValue(results); filePathCallback = null; }'
+              printf '%s\n' '    }'
+              printf '%s\n' '}'
             } > "$JAVA_MAIN"
           fi
 
