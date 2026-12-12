@@ -23,11 +23,9 @@ jobs:
           MAIN_DIR="$ANDROID_DIR/app/src/main"
           mkdir -p "$MAIN_DIR/assets"
           
-          # نسخ ملف الواجهة الكحلية الفخمة (1.07MB) إلى مجلد assets
           HTML_FILE=$(find extracted -name "index.html" | head -n 1)
           cp "$HTML_FILE" "$MAIN_DIR/assets/index.html"
 
-          # تحديث MainActivity.java لعرض الواجهة بملء الشاشة مع دعم الكاميرا والملفات
           JAVA_FILE=$(find "$MAIN_DIR" -name "MainActivity.java" | head -n 1)
           PKG_NAME=$(grep -m 1 "^package " "$JAVA_FILE")
           
@@ -48,8 +46,6 @@ jobs:
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
-          import androidx.core.app.ActivityCompat;
-          import androidx.core.content.ContextCompat;
 
           public class MainActivity extends Activity {
               private WebView webView;
@@ -65,8 +61,10 @@ jobs:
                       getWindow().setNavigationBarColor(Color.parseColor("#0B132B"));
                   }
 
-                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                      ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 100);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                          requestPermissions(new String[]{Manifest.permission.CAMERA}, 100);
+                      }
                   }
 
                   webView = new WebView(this);
