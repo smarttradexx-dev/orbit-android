@@ -78,18 +78,31 @@ jobs:
       - name: Build APK
         run: |
           set -e
-          ANDROID_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
-          cd "$ANDROID_DIR"
-          chmod +x gradlew 2>/dev/null || true
+          ROOT_GRADLEW=$(find extracted -name "gradlew" | head -n 1)
+          if [ -n "$ROOT_GRADLEW" ]; then
+            PROJECT_DIR=$(dirname "$ROOT_GRADLEW")
+            GRADLE_CMD="$ROOT_GRADLEW"
+          else
+            PROJECT_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
+            GRADLE_CMD="gradle"
+          fi
+
+          cd "$PROJECT_DIR"
+          if [ "$GRADLE_CMD" != "gradle" ]; then
+            chmod +x "$GRADLE_CMD"
+          fi
+
           attempt=1
-          until ./gradlew assembleDebug --no-daemon; do
+          until "$GRADLE_CMD" assembleDebug --no-daemon; do
             if [ "$attempt" -ge 4 ]; then
               exit 1
             fi
             sleep $((attempt * 15))
             attempt=$((attempt + 1))
           done
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Orbit.apk"
+
+          APK_FOUND=$(find . -path "*/build/outputs/apk/*.apk" | head -n 1)
+          cp "$APK_FOUND" "$GITHUB_WORKSPACE/Orbit.apk"
 
       - name: Upload Orbit APK
         uses: actions/upload-artifact@v4
