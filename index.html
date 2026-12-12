@@ -229,6 +229,27 @@
         document.body.appendChild(script);
     }
 
+    function copyToClipboard(text, btnEl) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function() {
+                const prev = btnEl.innerText;
+                btnEl.innerText = 'تم النسخ';
+                setTimeout(function() { btnEl.innerText = prev; }, 1200);
+            }).catch(function() { fallbackCopy(text); });
+        } else {
+            fallbackCopy(text);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+    }
+
     function initSocketConnection() {
         if (socket) socket.disconnect();
         socket = io(serverBaseUrl);
@@ -243,14 +264,56 @@
         });
         socket.on('connection-rejected', function(msg) { alert(msg); });
         socket.on('receive-text', function(text) {
-            const isUrl = /(https?:\/\/[^\s]+)/g.test(text);
+            const rawStr = String(text);
+            const isUrl = /^https?:\/\/[^\s]+$/i.test(rawStr.trim());
             const list = document.getElementById('receivedList');
             if (list.innerHTML.includes('لا توجد بيانات')) list.innerHTML = '';
-            const safeText = text.replace(/'/g, "\'");
-            let btns = '<button class="action-btn" onclick="navigator.clipboard.writeText('' + safeText + '')">نسخ</button>';
-            if (isUrl) btns = '<a href="' + text + '" target="_blank" class="action-btn" style="background:#10B981;">فتح</a> ' + btns;
-            list.insertAdjacentHTML('afterbegin', '<div class="received-item"><div style="overflow:hidden;"><span class="smart-tag">' + (isUrl ? 'رابط 🔗' : 'نص مستلم 📝') + '</span><div style="font-size:13px; word-break:break-all;">' + text + '</div></div><div style="display:flex; gap:5px;">' + btns + '</div></div>');
-            addHistory('نص مستلم', text.substring(0, 35));
+
+            const item = document.createElement('div');
+            item.className = 'received-item';
+
+            const contentDiv = document.createElement('div');
+            contentDiv.style.overflow = 'hidden';
+
+            const tagSpan = document.createElement('span');
+            tagSpan.className = 'smart-tag';
+            tagSpan.innerText = isUrl ? 'رابط 🔗' : 'نص مستلم 📝';
+
+            const bodyDiv = document.createElement('div');
+            bodyDiv.style.fontSize = '13px';
+            bodyDiv.style.wordBreak = 'break-all';
+            bodyDiv.innerText = rawStr;
+
+            contentDiv.appendChild(tagSpan);
+            contentDiv.appendChild(bodyDiv);
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.style.display = 'flex';
+            actionsDiv.style.gap = '5px';
+
+            if (isUrl) {
+                const openLink = document.createElement('a');
+                openLink.href = rawStr.trim();
+                openLink.target = '_blank';
+                openLink.className = 'action-btn';
+                openLink.style.background = '#10B981';
+                openLink.innerText = 'فتح';
+                actionsDiv.appendChild(openLink);
+            }
+
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'action-btn';
+            copyBtn.innerText = 'نسخ';
+            copyBtn.addEventListener('click', function() {
+                copyToClipboard(rawStr, copyBtn);
+            });
+            actionsDiv.appendChild(copyBtn);
+
+            item.appendChild(contentDiv);
+            item.appendChild(actionsDiv);
+            list.insertBefore(item, list.firstChild);
+
+            addHistory('نص مستلم', rawStr.substring(0, 35));
         });
         socket.on('new-file', function(fileData) {
             const list = document.getElementById('receivedList');
@@ -275,8 +338,15 @@
         if (!socket || !socket.connected) return alert('يرجى الاتصال بالحاسوب أولاً');
         try {
             const text = await navigator.clipboard.readText();
-            if (text) { socket.emit('send-text', text); addHistory('نص ملصق ومُرسل', text.substring(0, 35)); }
-        } catch (e) { alert('يرجى السماح بالوصول للحافظة'); }
+            if (text) {
+                socket.emit('send-text', text);
+                addHistory('نص ملصق ومُرسل', text.substring(0, 35));
+                return;
+            }
+        } catch (e) {}
+        const input = document.getElementById('textInput');
+        input.focus();
+        alert('الصق النص في الحقل ثم اضغط "إرسال" أو الصق مباشرة من لوحة المفاتيح.');
     }
 
     function uploadFile(file) {
