@@ -23,10 +23,7 @@ jobs:
           MAIN_DIR="$ANDROID_DIR/app/src/main"
           mkdir -p "$MAIN_DIR/assets"
 
-          HTML_FILE=$(find extracted -path "*/public/index.html" | head -n 1)
-          if [ -z "$HTML_FILE" ]; then
-            HTML_FILE=$(find extracted -path "*/server/index.html" | head -n 1)
-          fi
+          HTML_FILE=$(find extracted -name "*.html" | head -n 1)
           cp "$HTML_FILE" "$MAIN_DIR/assets/index.html"
 
           JAVA_FILE=$(find "$MAIN_DIR" -name "MainActivity.java" | head -n 1)
@@ -79,7 +76,20 @@ jobs:
                   settings.setAllowContentAccess(true);
                   settings.setMediaPlaybackRequiresUserGesture(false);
 
-                  webView.setWebViewClient(new WebViewClient());
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public void onPageFinished(WebView view, String url) {
+                          view.evaluateJavascript(
+                              "(function() {" +
+                              "  var frames = document.querySelectorAll('[class*=\"phone\"], [class*=\"screen\"], [class*=\"mockup\"]');" +
+                              "  if(frames.length > 0) {" +
+                              "    document.body.innerHTML = '';" +
+                              "    frames.forEach(function(f){ f.style.width='100%'; f.style.maxWidth='100%'; f.style.borderRadius='0'; f.style.margin='0 auto 20px auto'; document.body.appendChild(f); });" +
+                              "  }" +
+                              "})();", null);
+                      }
+                  });
+
                   webView.setWebChromeClient(new WebChromeClient() {
                       @Override
                       public void onPermissionRequest(final PermissionRequest request) {
