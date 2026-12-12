@@ -21,12 +21,11 @@ jobs:
       - name: Configure Android project and logo
         run: |
           set -e
-          ANDROID_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
-          MAIN_DIR="$ANDROID_DIR/app/src/main"
-          mkdir -p "$MAIN_DIR/assets"
-
+          SRC_HTML=""
           if [ -f "index.html" ]; then
-            cp "index.html" "$MAIN_DIR/assets/index.html"
+            SRC_HTML="index.html"
+          elif [ -f "index (12).html" ]; then
+            SRC_HTML="index (12).html"
           fi
 
           LOGO_SRC=""
@@ -38,17 +37,27 @@ jobs:
             LOGO_SRC="1002007191.png"
           fi
 
-          if [ -n "$LOGO_SRC" ]; then
-            cp "$LOGO_SRC" "$MAIN_DIR/assets/Glossy Orbit Tech Logo.png"
-            cp "$LOGO_SRC" "$MAIN_DIR/assets/orbit-logo.png"
-            cp "$LOGO_SRC" "$MAIN_DIR/assets/1002007191.png"
-            for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-              mkdir -p "$MAIN_DIR/res/$folder"
-              cp "$LOGO_SRC" "$MAIN_DIR/res/$folder/ic_launcher.png"
-              cp "$LOGO_SRC" "$MAIN_DIR/res/$folder/ic_launcher_round.png"
-              cp "$LOGO_SRC" "$MAIN_DIR/res/$folder/ic_launcher_foreground.png"
-            done
-          fi
+          for d in $(find extracted -type d -name "assets"); do
+            if [ -n "$SRC_HTML" ]; then
+              cp "$SRC_HTML" "$d/index.html"
+            fi
+            if [ -n "$LOGO_SRC" ]; then
+              cp "$LOGO_SRC" "$d/Glossy Orbit Tech Logo.png"
+              cp "$LOGO_SRC" "$d/orbit-logo.png"
+              cp "$LOGO_SRC" "$d/1002007191.png"
+            fi
+          done
+
+          for r in $(find extracted -type d -name "res"); do
+            if [ -n "$LOGO_SRC" ]; then
+              for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+                mkdir -p "$r/$folder"
+                cp "$LOGO_SRC" "$r/$folder/ic_launcher.png"
+                cp "$LOGO_SRC" "$r/$folder/ic_launcher_round.png"
+                cp "$LOGO_SRC" "$r/$folder/ic_launcher_foreground.png"
+              done
+            fi
+          done
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
