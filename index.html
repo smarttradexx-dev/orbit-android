@@ -3,331 +3,952 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Orbit | المزامنة اللحظية</title>
+    <title>Orbit | SYNC & SHARE INFINITELY</title>
     <style>
         :root {
-            --bg-main: #070D1F;
-            --bg-surface: #0E1836;
-            --card-bg: #F8FAFC;
-            --primary: #0284C7;
-            --primary-bright: #38BDF8;
-            --primary-gradient: linear-gradient(135deg, #00D2FF 0%, #0066FF 100%);
-            --navy: #0B194C;
-            --text-dark: #0F172A;
-            --text-muted: #64748B;
-            --danger: #EF4444;
-            --border-subtle: rgba(148, 163, 184, 0.16);
+            --bg-main: #060D1E;
+            --bg-top: #0B1733;
+            --card-bg: #DCE3EC;
+            --card-inner: #CBD5E1;
+            --primary-cyan: #19D3F3;
+            --primary-blue: #0072E5;
+            --btn-gradient: linear-gradient(90deg, #22D3EE 0%, #0284C7 100%);
+            --btn-connect: #026AA7;
+            --navy-text: #0A162E;
+            --muted-text: #475569;
+            --light-muted: #94A3B8;
+            --nav-bg: #CBD5E1;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
         body {
-            background: radial-gradient(circle at top, #132352 0%, var(--bg-main) 55%);
+            background: radial-gradient(circle at 50% 0%, #10234A 0%, var(--bg-main) 58%);
             color: #FFFFFF;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            padding-bottom: 90px;
+            padding-bottom: 84px;
         }
-        header {
-            padding: 14px 18px;
+        .container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 14px 16px 24px;
+            flex: 1;
+        }
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        /* الهيدر العلوي لشاشة مساحة العمل */
+        .workspace-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(7, 13, 31, 0.92);
-            border-bottom: 1px solid var(--border-subtle);
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            padding: 6px 2px 16px;
         }
-        .brand {
-            font-size: 21px;
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #E2E8F0;
+            color: #B45309;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
             font-weight: 800;
-            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+        .status-pill.connected {
+            color: #15803D;
+        }
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #F59E0B;
+        }
+        .status-pill.connected .status-dot {
+            background: #22C55E;
+        }
+        .mini-brand {
             display: flex;
             align-items: center;
             gap: 10px;
-            letter-spacing: 0.3px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #FFFFFF;
         }
-        .brand-logo {
-            width: 34px;
-            height: 34px;
-            flex-shrink: 0;
-            filter: drop-shadow(0 0 8px rgba(0, 210, 255, 0.45));
+        .mini-brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
         }
-        .brand-text {
-            color: #38BDF8;
+
+        /* شاشة الاتصال الرئيسية */
+        .hero-section {
+            text-align: center;
+            padding-top: 8px;
         }
-        .status-badge {
-            padding: 6px 12px;
-            border-radius: 999px;
+        .orbit-hero-logo {
+            width: 260px;
+            max-width: 82%;
+            height: auto;
+            margin: 0 auto 8px;
+            display: block;
+            filter: drop-shadow(0 8px 20px rgba(0, 162, 255, 0.35));
+        }
+        .hero-subtitle {
+            color: #CBD5E1;
+            font-size: 14px;
+            line-height: 1.65;
+            margin-bottom: 18px;
+            font-weight: 500;
+        }
+        .qr-frame-card {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 14px;
+            background: var(--card-bg);
+            border-radius: 28px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+        }
+        .qr-corner {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border-color: #1E293B;
+            border-style: solid;
+            z-index: 3;
+        }
+        .qr-tl { top: 18px; left: 18px; border-width: 3px 0 0 3px; border-top-left-radius: 14px; }
+        .qr-tr { top: 18px; right: 18px; border-width: 3px 3px 0 0; border-top-right-radius: 14px; }
+        .qr-bl { bottom: 18px; left: 18px; border-width: 0 0 3px 3px; border-bottom-left-radius: 14px; }
+        .qr-br { bottom: 18px; right: 18px; border-width: 0 3px 3px 0; border-bottom-right-radius: 14px; }
+        .qr-scan-line {
+            position: absolute;
+            left: 20px;
+            right: 20px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #22D3EE, transparent);
+            box-shadow: 0 0 10px #22D3EE;
+            top: 56%;
+            z-index: 3;
+        }
+        #qrVideo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            z-index: 2;
+        }
+        .qr-hint {
+            color: #CBD5E1;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+        .btn-scan {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 18px;
+            background: var(--btn-gradient);
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(14, 165, 233, 0.35);
+        }
+        .btn-stop-cam {
+            margin-top: 8px;
+            padding: 8px 16px;
+            border-radius: 12px;
+            border: none;
+            background: rgba(239, 68, 68, 0.2);
+            color: #FCA5A5;
             font-size: 12px;
             font-weight: 700;
-            background: rgba(245, 158, 11, 0.16);
-            border: 1px solid rgba(251, 191, 36, 0.35);
-            color: #FBBF24;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            display: none;
+            cursor: pointer;
         }
-        .status-badge.connected {
-            background: rgba(16, 185, 129, 0.18);
-            border-color: rgba(52, 211, 153, 0.4);
-            color: #34D399;
-        }
-        .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-        .container { padding: 16px; max-width: 520px; width: 100%; margin: 0 auto; flex: 1; }
-        .screen { display: none; }
-        .screen.active { display: block; }
-        .card {
-            background: var(--card-bg);
-            color: var(--text-dark);
-            border-radius: 22px;
-            padding: 18px;
-            margin-bottom: 16px;
-            border: 1px solid #E2E8F0;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-        }
-        .hero-logo-wrap {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 10px;
-        }
-        .hero-logo {
-            width: 64px;
-            height: 64px;
-            filter: drop-shadow(0 8px 16px rgba(0, 102, 255, 0.25));
-        }
-        h3 { font-size: 16px; color: var(--navy); margin-bottom: 12px; font-weight: 800; }
-        .camera-box { width: 100%; border-radius: 14px; overflow: hidden; background: #000; margin-bottom: 12px; display: none; }
-        video { width: 100%; display: block; max-height: 260px; object-fit: cover; }
-        input[type="text"], textarea {
-            width: 100%;
-            border: 1.5px solid #CBD5E1;
-            border-radius: 14px;
-            padding: 12px;
-            font-size: 15px;
-            background: #FFFFFF;
-            color: var(--text-dark);
-            outline: none;
-        }
-        input[type="text"]:focus, textarea:focus {
-            border-color: var(--primary);
-        }
-        textarea { height: 100px; resize: none; }
-        .btn-row { display: flex; gap: 10px; margin-top: 12px; }
-        .btn {
-            flex: 1;
-            padding: 13px;
-            border: none;
-            border-radius: 14px;
-            font-size: 14px;
+        .or-divider {
+            margin: 14px 0 8px;
+            color: #94A3B8;
+            font-size: 13px;
             font-weight: 700;
-            cursor: pointer;
+        }
+        .ip-label {
+            text-align: right;
+            font-size: 13px;
+            font-weight: 700;
+            color: #E2E8F0;
+            margin-bottom: 8px;
+        }
+        .ip-input-bar {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 6px;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-        .btn-primary {
-            background: var(--primary-gradient);
-            color: #FFFFFF;
-            box-shadow: 0 6px 16px rgba(0, 102, 255, 0.3);
-        }
-        .btn-outline { background: #E2E8F0; color: var(--navy); }
-        .btn-danger { background: #FEE2E2; color: var(--danger); }
-        .dropzone {
-            border: 2px dashed #0284C7;
-            border-radius: 16px;
-            padding: 24px 12px;
-            text-align: center;
-            background: #F0F9FF;
-            cursor: pointer;
-        }
-        .received-item {
-            background: #FFFFFF;
-            border-radius: 14px;
-            padding: 12px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
             align-items: center;
             gap: 8px;
-            border: 1px solid #E2E8F0;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
         }
-        .smart-tag {
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 6px;
-            background: #E0F2FE;
-            color: #0369A1;
-            font-weight: bold;
-            display: inline-block;
-            margin-bottom: 4px;
+        .ip-plug-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #CBD5E1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #334155;
+            flex-shrink: 0;
         }
-        .action-btn {
-            padding: 8px 12px;
-            border-radius: 10px;
+        .ip-input-bar input {
+            flex: 1;
             border: none;
-            background: #0284C7;
-            color: #FFFFFF;
-            font-size: 12px;
-            font-weight: bold;
-            text-decoration: none;
-            cursor: pointer;
+            background: transparent;
+            color: var(--navy-text);
+            font-size: 15px;
+            font-weight: 700;
+            text-align: left;
+            direction: ltr;
+            outline: none;
+            padding: 0 6px;
         }
-        .setting-row {
+        .btn-connect-small {
+            background: var(--btn-connect);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 14px;
+            padding: 11px 20px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .security-footer {
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #94A3B8;
+            font-size: 12.5px;
+        }
+
+        /* بطاقات مساحة العمل */
+        .ws-card {
+            background: var(--card-bg);
+            color: var(--navy-text);
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+        }
+        .ws-card-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #E2E8F0;
+            margin-bottom: 12px;
         }
-        .setting-row:last-child { border-bottom: none; }
-        input[type="checkbox"] { width: 22px; height: 22px; accent-color: #0284C7; }
-        .student-credit { text-align: center; font-size: 13px; color: #7DD3FC; margin-top: 14px; font-weight: 600; }
+        .ws-card-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--navy-text);
+        }
+        .shortcut-hint {
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748B;
+            direction: ltr;
+        }
+        .ws-textarea {
+            width: 100%;
+            height: 82px;
+            background: #CBD5E1;
+            border: 1.5px solid #B6C2D1;
+            border-radius: 16px;
+            padding: 12px;
+            font-size: 14px;
+            color: var(--navy-text);
+            resize: none;
+            outline: none;
+        }
+        .ws-textarea::placeholder {
+            color: #475569;
+        }
+        .ws-btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .ws-btn {
+            flex: 1;
+            padding: 13px;
+            border-radius: 16px;
+            border: none;
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .ws-btn-send {
+            background: var(--btn-gradient);
+            color: #FFFFFF;
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3);
+        }
+        .ws-btn-paste {
+            background: #CBD5E1;
+            color: var(--navy-text);
+            border: 1px solid #B6C2D1;
+        }
+
+        /* منطقة رفع الملفات */
+        .upload-box {
+            text-align: center;
+            padding: 10px 6px;
+            cursor: pointer;
+        }
+        .cloud-icon-badge {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 10px;
+            border-radius: 16px;
+            background: #CBD5E1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0F172A;
+        }
+        .upload-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--navy-text);
+            margin-bottom: 4px;
+        }
+        .upload-sub {
+            font-size: 13px;
+            color: var(--muted-text);
+            margin-bottom: 12px;
+        }
+        .file-types-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #CBD5E1;
+            padding: 7px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #1E293B;
+        }
+
+        /* قسم المستلم */
+        .received-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 6px 2px 10px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+        .count-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #CBD5E1;
+            color: var(--navy-text);
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .rx-card {
+            background: var(--card-bg);
+            color: var(--navy-text);
+            border-radius: 20px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .rx-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+        .rx-type-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #CBD5E1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #1E293B;
+        }
+        .rx-title-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 2px;
+        }
+        .rx-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--navy-text);
+        }
+        .rx-pill {
+            background: #CBD5E1;
+            color: #334155;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 8px;
+        }
+        .rx-meta {
+            font-size: 12px;
+            color: #475569;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 210px;
+        }
+        .rx-action-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            border: none;
+            background: #CBD5E1;
+            color: #0F172A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+        .rx-action-btn.download {
+            background: var(--btn-gradient);
+            color: #FFFFFF;
+        }
+        .auto-folder-banner {
+            background: #CBD5E1;
+            color: #1E293B;
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        /* شاشة الإعدادات والسجل */
+        .settings-top-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .back-square {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--navy-text);
+            border: none;
+            font-size: 18px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .settings-top-bar h2 {
+            font-size: 20px;
+            font-weight: 800;
+        }
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #CBD5E1;
+        }
+        .setting-item:last-child {
+            border-bottom: none;
+            padding-bottom: 2px;
+        }
+        .setting-item strong {
+            display: block;
+            font-size: 15px;
+            color: var(--navy-text);
+            margin-bottom: 3px;
+        }
+        .setting-item p {
+            font-size: 12.5px;
+            color: var(--muted-text);
+            line-height: 1.45;
+        }
+        .folder-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 5px 10px;
+            border-radius: 10px;
+            background: #CBD5E1;
+            border: 1px solid #94A3B8;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--navy-text);
+            direction: ltr;
+        }
+
+        /* مفتاح التبديل Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 30px;
+            flex-shrink: 0;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #94A3B8;
+            transition: .25s;
+            border-radius: 999px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .25s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+        }
+        .switch input:checked + .slider {
+            background: var(--btn-gradient);
+        }
+        .switch input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        .history-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 14px 0 10px;
+        }
+        .history-toolbar h3 {
+            font-size: 17px;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+        .btn-clear-history {
+            background: #CBD5E1;
+            color: #1E293B;
+            border: none;
+            border-radius: 14px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .history-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 0;
+            border-bottom: 1px solid #CBD5E1;
+            gap: 10px;
+        }
+        .history-row:last-child { border-bottom: none; }
+        .history-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .history-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: #CBD5E1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0F172A;
+            flex-shrink: 0;
+        }
+        .history-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--navy-text);
+        }
+        .history-sub {
+            font-size: 12px;
+            color: #475569;
+        }
+        .history-time {
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            direction: ltr;
+        }
+        .version-banner {
+            background: #CBD5E1;
+            color: #1E293B;
+            border-radius: 16px;
+            padding: 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* شريط التنقل السفلي */
         nav {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            background: #0B142C;
-            border-top: 1px solid rgba(148, 163, 184, 0.18);
+            background: var(--nav-bg);
+            border-top: 1px solid #B6C2D1;
             display: flex;
             justify-content: space-around;
-            padding: 10px 0;
+            padding: 8px 0 10px;
             z-index: 100;
-            box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.4);
         }
         .nav-item {
             background: none;
             border: none;
-            color: #94A3B8;
+            color: #475569;
             font-size: 12px;
             font-weight: 700;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 4px;
-            padding: 6px 16px;
-            border-radius: 12px;
+            padding: 4px 18px;
             cursor: pointer;
         }
         .nav-item.active {
-            color: #38BDF8;
-            background: rgba(56, 189, 248, 0.14);
+            color: #060D1E;
+            font-weight: 800;
         }
     </style>
 </head>
 <body>
-<header>
-    <div class="brand">
-        <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-                <linearGradient id="orbitGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#00E5FF"/>
-                    <stop offset="100%" stop-color="#0066FF"/>
-                </linearGradient>
-            </defs>
-            <rect width="64" height="64" rx="18" fill="#101D42"/>
-            <ellipse cx="32" cy="32" rx="22" ry="10" transform="rotate(-28 32 32)" stroke="url(#orbitGrad)" stroke-width="3.5"/>
-            <circle cx="32" cy="32" r="8" fill="url(#orbitGrad)"/>
-            <circle cx="49" cy="21" r="4.5" fill="#38BDF8"/>
-        </svg>
-        <span class="brand-text">Orbit</span>
-    </div>
-    <div id="statusBadge" class="status-badge">
-        <span class="dot"></span>
-        <span id="statusText">غير متصل</span>
-    </div>
-</header>
+
 <div class="container">
+    <!-- الشاشة 1: اتصال -->
     <div id="screen-connect" class="screen active">
-        <div class="card" style="text-align: center;">
-            <div class="hero-logo-wrap">
-                <svg class="hero-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="heroOrbitGrad" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#00C6FF"/>
-                            <stop offset="100%" stop-color="#0066FF"/>
-                        </linearGradient>
-                    </defs>
-                    <rect width="64" height="64" rx="20" fill="#0B194C"/>
-                    <ellipse cx="32" cy="32" rx="23" ry="10.5" transform="rotate(-25 32 32)" stroke="url(#heroOrbitGrad)" stroke-width="3.6"/>
-                    <circle cx="32" cy="32" r="8.5" fill="url(#heroOrbitGrad)"/>
-                    <circle cx="50" cy="21" r="4.5" fill="#38BDF8"/>
+        <div class="hero-section">
+            <!-- شعار Orbit ثلاثي الأبعاد المداري -->
+            <svg class="orbit-hero-logo" viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="ringGrad" x1="30" y1="120" x2="320" y2="20" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#0052CC"/>
+                        <stop offset="50%" stop-color="#22D3EE"/>
+                        <stop offset="100%" stop-color="#38BDF8"/>
+                    </linearGradient>
+                    <linearGradient id="letterGrad" x1="120" y1="30" x2="290" y2="120" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#1D4ED8"/>
+                        <stop offset="100%" stop-color="#0F296E"/>
+                    </linearGradient>
+                    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#67E8F9"/>
+                        <stop offset="65%" stop-color="#0284C7"/>
+                        <stop offset="100%" stop-color="#0B1E4D"/>
+                    </radialGradient>
+                </defs>
+                <!-- الحلقة الخلفية -->
+                <path d="M58 92 C42 54, 135 16, 255 18 C295 19, 316 32, 304 49" stroke="url(#ringGrad)" stroke-width="11" stroke-linecap="round"/>
+                <!-- حرف O مع تفاصيل الدارات -->
+                <circle cx="105" cy="78" r="36" fill="url(#coreGlow)" stroke="#38BDF8" stroke-width="4"/>
+                <circle cx="105" cy="78" r="24" stroke="#A5F3FC" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <path d="M90 78 H120 M105 63 V93 M95 68 L115 88" stroke="#E0F2FE" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="105" cy="78" r="5" fill="#FFFFFF"/>
+                <!-- حروف rbit -->
+                <text x="148" y="102" fill="url(#letterGrad)" stroke="#38BDF8" stroke-width="1.5" font-size="68" font-weight="900" font-family="Segoe UI, Arial, sans-serif">rbit</text>
+                <!-- الحلقة الأمامية المضيئة -->
+                <path d="M54 96 C64 128, 175 112, 282 54 C302 43, 312 33, 305 26" stroke="url(#ringGrad)" stroke-width="9" stroke-linecap="round"/>
+                <path d="M88 106 C140 105, 222 82, 288 44" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round"/>
+                <text x="190" y="124" fill="#64748B" font-size="10.5" font-weight="800" letter-spacing="1.6" font-family="Segoe UI, Arial, sans-serif">SYNC &amp; SHARE INFINITELY</text>
+            </svg>
+
+            <p class="hero-subtitle">مزامنة الملفات والحافظة بين هاتفك وحاسوبك<br>عبر شبكتك المحلية - بدون إنترنت</p>
+
+            <!-- إطار QR -->
+            <div class="qr-frame-card">
+                <span class="qr-corner qr-tl"></span>
+                <span class="qr-corner qr-tr"></span>
+                <span class="qr-corner qr-bl"></span>
+                <span class="qr-corner qr-br"></span>
+                <div class="qr-scan-line"></div>
+                <video id="qrVideo" playsinline></video>
+                <!-- أيقونة QR المركزية -->
+                <svg width="86" height="86" viewBox="0 0 86 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="8" width="26" height="26" rx="6" stroke="#1E293B" stroke-width="6"/>
+                    <rect x="17" y="17" width="8" height="8" rx="2" fill="#1E293B"/>
+                    <rect x="52" y="8" width="26" height="26" rx="6" stroke="#1E293B" stroke-width="6"/>
+                    <rect x="61" y="17" width="8" height="8" rx="2" fill="#1E293B"/>
+                    <rect x="8" y="52" width="26" height="26" rx="6" stroke="#1E293B" stroke-width="6"/>
+                    <rect x="17" y="61" width="8" height="8" rx="2" fill="#1E293B"/>
+                    <rect x="42" y="42" width="8" height="8" rx="2" fill="#1E293B"/>
+                    <rect x="54" y="52" width="8" height="8" rx="2" fill="#1E293B"/>
+                    <rect x="68" y="52" width="8" height="8" rx="2" fill="#1E293B"/>
+                    <rect x="42" y="66" width="8" height="8" rx="2" fill="#1E293B"/>
+                    <rect x="58" y="68" width="8" height="8" rx="2" fill="#1E293B"/>
                 </svg>
             </div>
-            <h3 style="font-size: 18px;">ربط الهاتف بالحاسوب</h3>
-            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">امسح رمز QR المعروض على شاشة الحاسوب أو أدخل عنوان الـ IP يدوياً</p>
-            <div class="camera-box" id="cameraBox">
-                <video id="qrVideo" playsinline></video>
-                <button class="btn btn-danger" onclick="stopCamera()" style="width: 100%; border-radius: 0;">إغلاق الكاميرا</button>
+
+            <p class="qr-hint">وجّه الكاميرا نحو رمز QR الظاهر على شاشة الحاسوب</p>
+
+            <button class="btn-scan" onclick="startQRScanner()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/>
+                </svg>
+                <span>مسح رمز QR</span>
+            </button>
+            <button id="stopCamBtn" class="btn-stop-cam" onclick="stopCamera()">إغلاق الكاميرا</button>
+
+            <div class="or-divider">أو</div>
+            <div class="ip-label">عنوان IP للجهاز</div>
+
+            <div class="ip-input-bar">
+                <div class="ip-plug-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/>
+                    </svg>
+                </div>
+                <input type="text" id="ipInput" placeholder="192.168.1.104" value="">
+                <button class="btn-connect-small" onclick="connectManual()">اتصال</button>
             </div>
-            <button class="btn btn-primary" onclick="startQRScanner()" style="width: 100%; margin-bottom: 15px;">📷 مسح رمز QR</button>
-            <div style="border-top: 1px solid #E2E8F0; padding-top: 15px;">
-                <input type="text" id="ipInput" placeholder="مثال: http://192.168.1.5:3000" dir="ltr" style="text-align: center; margin-bottom: 10px;">
-                <button class="btn btn-outline" onclick="connectManual()" style="width: 100%;">اتصال يدوي بالخادم</button>
+
+            <div class="security-footer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span>اتصال محلي مباشر - لا تمر أي بيانات عبر الإنترنت</span>
             </div>
         </div>
-        <div class="student-credit">تصميم الطالبة أمل زمو</div>
     </div>
 
+    <!-- الشاشة 2: مساحة العمل -->
     <div id="screen-workspace" class="screen">
-        <div class="card">
-            <h3>📤 إرسال نص أو لصق من الحافظة</h3>
-            <textarea id="textInput" placeholder="اكتب أو الصق نصاً لمشاركته مع الحاسوب..."></textarea>
-            <div class="btn-row">
-                <button class="btn btn-primary" onclick="sendText()">إرسال ✈️</button>
-                <button class="btn btn-outline" onclick="pasteAndSend()">لصق وإرسال 📋</button>
+        <div class="workspace-header">
+            <div class="mini-brand">
+                <svg class="mini-brand-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="48" height="48" rx="14" fill="#0B1E4D"/>
+                    <ellipse cx="24" cy="24" rx="17" ry="7.5" transform="rotate(-28 24 24)" stroke="#22D3EE" stroke-width="2.8"/>
+                    <circle cx="24" cy="24" r="7" fill="#0284C7" stroke="#67E8F9" stroke-width="1.8"/>
+                    <circle cx="37" cy="16" r="3" fill="#38BDF8"/>
+                </svg>
+                <span>Orbit</span>
+            </div>
+            <div id="statusBadge" class="status-pill">
+                <span class="status-dot"></span>
+                <span id="statusText">غير متصل</span>
             </div>
         </div>
-        <div class="card">
-            <h3>📁 إرسال ملف (حتى 200MB)</h3>
-            <div class="dropzone" onclick="document.getElementById('fileInput').click()">
-                <p style="font-weight: bold; color: #0284C7;">☁️ اضغط لاختيار ملف (حتى 200MB)</p>
-                <p style="font-size: 12px; color: var(--text-muted); margin-top: 5px;">PDF • PNG • ZIP • أي نوع ملف</p>
+
+        <!-- بطاقة النص -->
+        <div class="ws-card">
+            <div class="ws-card-head">
+                <div class="ws-card-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                    </svg>
+                    <span>إرسال نص أو لصق من الحافظة</span>
+                </div>
+                <span class="shortcut-hint">Ctrl + V</span>
+            </div>
+            <textarea id="textInput" class="ws-textarea" placeholder="اكتب أو الصق نصاً لمشاركته مع الحاسوب..."></textarea>
+            <div class="ws-btn-row">
+                <button class="ws-btn ws-btn-send" onclick="sendText()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/>
+                    </svg>
+                    <span>إرسال</span>
+                </button>
+                <button class="ws-btn ws-btn-paste" onclick="pasteAndSend()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                    </svg>
+                    <span>لصق وإرسال</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- بطاقة رفع الملفات -->
+        <div class="ws-card">
+            <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                <div class="cloud-icon-badge">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13v8"/><path d="m9 16 3-3 3 3"/>
+                    </svg>
+                </div>
+                <div class="upload-title">اختر ملفاً (حتى 200MB)</div>
+                <div class="upload-sub">أو اسحب الملفات وأفلتها هنا</div>
+                <div class="file-types-pill">
+                    <span>PDF • PNG • ZIP • أي نوع ملف</span>
+                </div>
                 <input type="file" id="fileInput" hidden onchange="uploadFile(this.files[0])">
             </div>
-            <p id="uploadProgress" style="font-size: 13px; color: #0284C7; margin-top: 10px; text-align: center; font-weight: bold;"></p>
+            <p id="uploadProgress" style="font-size: 13px; color: #0284C7; margin-top: 8px; text-align: center; font-weight: 800;"></p>
         </div>
-        <div class="card">
-            <h3>📥 المستلم لحظياً</h3>
-            <div id="receivedList">
-                <p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 15px;">لا توجد بيانات مستلمة بعد...</p>
+
+        <!-- قسم المستلم -->
+        <div class="received-header">
+            <span>المستلم</span>
+            <span id="receivedCount" class="count-badge">0</span>
+        </div>
+
+        <div id="receivedList">
+            <div class="ws-card" style="text-align:center; color:#475569; font-size:13px; padding:16px;">
+                لا توجد عناصر مستلمة بعد...
             </div>
         </div>
-        <div class="student-credit">تصميم الطالبة أمل زمو</div>
+
+        <div class="auto-folder-banner">
+            <span>⚡</span>
+            <span>تُحفظ الملفات المستلمة تلقائياً في مجلد <strong dir="ltr">Orbit_Send</strong></span>
+        </div>
     </div>
 
+    <!-- الشاشة 3: الإعدادات والسجل -->
     <div id="screen-settings" class="screen">
-        <div class="card">
-            <h3>⚙️ الإعدادات</h3>
-            <div class="setting-row">
-                <div><strong>التحميل التلقائي للملفات</strong><p style="font-size: 12px; color: var(--text-muted);">تنزيل الملفات الواردة تلقائياً</p></div>
-                <input type="checkbox" id="autoDownloadCheck">
+        <div class="settings-top-bar">
+            <button class="back-square" onclick="switchScreen('workspace')">‹</button>
+            <h2>الإعدادات والسجل</h2>
+        </div>
+
+        <div class="ws-card">
+            <div class="setting-item">
+                <div>
+                    <strong>المزامنة الصامتة للحافظة</strong>
+                    <p>إرسال محتوى الحافظة تلقائياً إلى الحاسوب دون فتح التطبيق</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="silentClipboardCheck" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <div>
+                    <strong>المجلد التلقائي</strong>
+                    <p>حفظ الملفات الواردة تلقائياً في مجلد مخصص</p>
+                    <div class="folder-chip">
+                        <span>Orbit_Send</span>
+                        <span>📁</span>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="autoDownloadCheck" checked>
+                    <span class="slider"></span>
+                </label>
             </div>
         </div>
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <h3 style="margin: 0;">🕒 سجل النقل</h3>
-                <button class="btn btn-danger" style="flex: none; padding: 6px 12px; font-size: 12px;" onclick="clearHistory()">مسح السجل</button>
-            </div>
-            <div id="historyList"><p style="color: var(--text-muted); font-size: 13px; text-align: center;">السجل فارغ حالياً.</p></div>
+
+        <div class="history-toolbar">
+            <h3>سجل النقل</h3>
+            <button class="btn-clear-history" onclick="clearHistory()">
+                <span>🗑️</span>
+                <span>مسح السجل</span>
+            </button>
         </div>
-        <div class="student-credit">تصميم الطالبة أمل زمو</div>
+
+        <div class="ws-card" id="historyList">
+            <p style="color: #475569; font-size: 13px; text-align: center; padding: 8px 0;">السجل فارغ حالياً.</p>
+        </div>
+
+        <div class="version-banner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span>Orbit v1.0.0 - يعمل محلياً بالكامل بدون إنترنت</span>
+        </div>
     </div>
 </div>
+
+<!-- شريط التنقل السفلي -->
 <nav>
-    <button class="nav-item active" id="nav-connect" onclick="switchScreen('connect')"><span>🔌</span><span>اتصال</span></button>
-    <button class="nav-item" id="nav-workspace" onclick="switchScreen('workspace')"><span>💠</span><span>مساحة العمل</span></button>
-    <button class="nav-item" id="nav-settings" onclick="switchScreen('settings')"><span>⚙️</span><span>الإعدادات</span></button>
+    <button class="nav-item active" id="nav-connect" onclick="switchScreen('connect')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/>
+        </svg>
+        <span>اتصال</span>
+    </button>
+    <button class="nav-item" id="nav-workspace" onclick="switchScreen('workspace')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>
+        </svg>
+        <span>مساحة العمل</span>
+    </button>
+    <button class="nav-item" id="nav-settings" onclick="switchScreen('settings')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+        </svg>
+        <span>الإعدادات</span>
+    </button>
 </nav>
+
 <script>
     let socket = null;
     let serverBaseUrl = '';
     let videoStream = null;
     let scanTimer = null;
     let historyItems = [];
+    let receivedCounter = 0;
 
     function switchScreen(name) {
         document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
@@ -338,13 +959,15 @@
     }
 
     async function startQRScanner() {
-        const box = document.getElementById('cameraBox');
         const video = document.getElementById('qrVideo');
+        const stopBtn = document.getElementById('stopCamBtn');
         try {
             videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
             video.srcObject = videoStream;
             await video.play();
-            box.style.display = 'block';
+            video.style.display = 'block';
+            stopBtn.style.display = 'inline-block';
+
             if ('BarcodeDetector' in window) {
                 const detector = new BarcodeDetector({ formats: ['qr_code'] });
                 scanTimer = setInterval(async function() {
@@ -360,7 +983,7 @@
                 }, 400);
             }
         } catch (err) {
-            alert('يرجى السماح بصلاحية الكاميرا من إعدادات الهاتف، أو كتابة عنوان IP الخادم يدوياً.');
+            alert('يرجى السماح بصلاحية الكاميرا أو كتابة عنوان IP الخادم يدوياً.');
         }
     }
 
@@ -370,7 +993,8 @@
             videoStream.getTracks().forEach(function(t) { t.stop(); });
             videoStream = null;
         }
-        document.getElementById('cameraBox').style.display = 'none';
+        document.getElementById('qrVideo').style.display = 'none';
+        document.getElementById('stopCamBtn').style.display = 'none';
     }
 
     function connectManual() {
@@ -384,25 +1008,27 @@
         serverBaseUrl = url.replace(/\/$/, '');
         localStorage.setItem('orbit_server_url', serverBaseUrl);
         document.getElementById('statusText').innerText = 'جاري الاتصال...';
+
         const oldScript = document.getElementById('sio-script');
         if (oldScript) oldScript.remove();
+
         const script = document.createElement('script');
         script.id = 'sio-script';
         script.src = serverBaseUrl + '/socket.io/socket.io.js';
         script.onload = function() { initSocketConnection(); };
         script.onerror = function() {
-            document.getElementById('statusText').innerText = 'فشل الوصول للخادم';
-            alert('تعذر الاتصال بالحاسوب. تأكد من تشغيل Orbit.exe وأن الهاتف والحاسوب على نفس الشبكة.');
+            document.getElementById('statusBadge').classList.remove('connected');
+            document.getElementById('statusText').innerText = 'غير متصل';
+            alert('تعذر الاتصال بالحاسوب. تأكد من تشغيل الخادم على نفس الشبكة.');
         };
         document.body.appendChild(script);
     }
 
-    function copyToClipboard(text, btnEl) {
+    function copyTextSafe(text, btn) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(function() {
-                const prev = btnEl.innerText;
-                btnEl.innerText = 'تم النسخ';
-                setTimeout(function() { btnEl.innerText = prev; }, 1200);
+                btn.innerHTML = '✓';
+                setTimeout(function() { btn.innerHTML = '📋'; }, 1200);
             }).catch(function() { fallbackCopy(text); });
         } else {
             fallbackCopy(text);
@@ -418,77 +1044,105 @@
         document.body.removeChild(ta);
     }
 
+    function updateReceivedCount() {
+        document.getElementById('receivedCount').innerText = String(receivedCounter);
+    }
+
     function initSocketConnection() {
         if (socket) socket.disconnect();
         socket = io(serverBaseUrl);
+
         socket.on('connect', function() {
             document.getElementById('statusBadge').classList.add('connected');
             document.getElementById('statusText').innerText = 'متصل (1-to-1)';
             switchScreen('workspace');
         });
+
         socket.on('disconnect', function() {
             document.getElementById('statusBadge').classList.remove('connected');
-            document.getElementById('statusText').innerText = 'انقطع الاتصال';
+            document.getElementById('statusText').innerText = 'غير متصل';
         });
+
         socket.on('connection-rejected', function(msg) { alert(msg); });
+
         socket.on('receive-text', function(text) {
             const rawStr = String(text);
             const isUrl = /^https?:\/\/[^\s]+$/i.test(rawStr.trim());
             const list = document.getElementById('receivedList');
-            if (list.innerHTML.includes('لا توجد بيانات')) list.innerHTML = '';
+            if (receivedCounter === 0) list.innerHTML = '';
+            receivedCounter++;
+            updateReceivedCount();
 
-            const item = document.createElement('div');
-            item.className = 'received-item';
+            const card = document.createElement('div');
+            card.className = 'rx-card';
 
-            const contentDiv = document.createElement('div');
-            contentDiv.style.overflow = 'hidden';
+            const right = document.createElement('div');
+            right.className = 'rx-right';
 
-            const tagSpan = document.createElement('span');
-            tagSpan.className = 'smart-tag';
-            tagSpan.innerText = isUrl ? 'رابط 🔗' : 'نص مستلم 📝';
+            const iconBox = document.createElement('div');
+            iconBox.className = 'rx-type-icon';
+            iconBox.innerText = isUrl ? '🔗' : '📝';
 
-            const bodyDiv = document.createElement('div');
-            bodyDiv.style.fontSize = '13px';
-            bodyDiv.style.wordBreak = 'break-all';
-            bodyDiv.innerText = rawStr;
+            const info = document.createElement('div');
+            const titleRow = document.createElement('div');
+            titleRow.className = 'rx-title-row';
 
-            contentDiv.appendChild(tagSpan);
-            contentDiv.appendChild(bodyDiv);
+            const title = document.createElement('span');
+            title.className = 'rx-title';
+            title.innerText = isUrl ? 'تم اكتشاف رابط' : 'نص مستلم';
 
-            const actionsDiv = document.createElement('div');
-            actionsDiv.style.display = 'flex';
-            actionsDiv.style.gap = '5px';
+            const pill = document.createElement('span');
+            pill.className = 'rx-pill';
+            pill.innerText = isUrl ? 'رابط' : 'نص';
 
-            if (isUrl) {
-                const openLink = document.createElement('a');
-                openLink.href = rawStr.trim();
-                openLink.target = '_blank';
-                openLink.className = 'action-btn';
-                openLink.style.background = '#10B981';
-                openLink.innerText = 'فتح';
-                actionsDiv.appendChild(openLink);
-            }
+            titleRow.appendChild(title);
+            titleRow.appendChild(pill);
+
+            const meta = document.createElement('div');
+            meta.className = 'rx-meta';
+            meta.innerText = rawStr;
+
+            info.appendChild(titleRow);
+            info.appendChild(meta);
+            right.appendChild(iconBox);
+            right.appendChild(info);
 
             const copyBtn = document.createElement('button');
-            copyBtn.className = 'action-btn';
-            copyBtn.innerText = 'نسخ';
-            copyBtn.addEventListener('click', function() {
-                copyToClipboard(rawStr, copyBtn);
-            });
-            actionsDiv.appendChild(copyBtn);
+            copyBtn.className = 'rx-action-btn';
+            copyBtn.innerText = '📋';
+            copyBtn.addEventListener('click', function() { copyTextSafe(rawStr, copyBtn); });
 
-            item.appendChild(contentDiv);
-            item.appendChild(actionsDiv);
-            list.insertBefore(item, list.firstChild);
+            card.appendChild(right);
+            card.appendChild(copyBtn);
+            list.insertBefore(card, list.firstChild);
 
-            addHistory('نص مستلم', rawStr.substring(0, 35));
+            addHistory(isUrl ? 'رابط مُكتشف تلقائياً' : 'نص مستلم', rawStr.substring(0, 32), isUrl ? '🔗' : '⬇️');
         });
+
         socket.on('new-file', function(fileData) {
             const list = document.getElementById('receivedList');
-            if (list.innerHTML.includes('لا توجد بيانات')) list.innerHTML = '';
-            list.insertAdjacentHTML('afterbegin', '<div class="received-item"><div><span class="smart-tag">📁 ' + fileData.size + '</span><div style="font-size:13px; font-weight:bold;">' + fileData.name + '</div></div><a href="' + fileData.url + '" download="' + fileData.name + '" class="action-btn">تحميل</a></div>');
-            addHistory('ملف مستلم', fileData.name);
-            if (document.getElementById('autoDownloadCheck').checked) list.firstElementChild.querySelector('a').click();
+            if (receivedCounter === 0) list.innerHTML = '';
+            receivedCounter++;
+            updateReceivedCount();
+
+            const card = document.createElement('div');
+            card.className = 'rx-card';
+            card.innerHTML =
+                '<div class="rx-right">' +
+                    '<div class="rx-type-icon">📄</div>' +
+                    '<div>' +
+                        '<div class="rx-title-row"><span class="rx-title">' + fileData.name + '</span></div>' +
+                        '<div class="rx-meta">' + (fileData.size || 'ملف') + ' • تم الاستلام الآن</div>' +
+                    '</div>' +
+                '</div>' +
+                '<a href="' + fileData.url + '" download="' + fileData.name + '" class="rx-action-btn download">⬇️</a>';
+
+            list.insertBefore(card, list.firstChild);
+            addHistory(fileData.name, 'مستلم • ' + (fileData.size || ''), '⬇️');
+
+            if (document.getElementById('autoDownloadCheck').checked) {
+                card.querySelector('a').click();
+            }
         });
     }
 
@@ -498,7 +1152,7 @@
         const text = input.value.trim();
         if (!text) return;
         socket.emit('send-text', text);
-        addHistory('نص مرسل', text.substring(0, 35));
+        addHistory('نص مرسل إلى الحاسوب', text.substring(0, 32), '⬆️');
         input.value = '';
     }
 
@@ -508,13 +1162,12 @@
             const text = await navigator.clipboard.readText();
             if (text) {
                 socket.emit('send-text', text);
-                addHistory('نص ملصق ومُرسل', text.substring(0, 35));
+                addHistory('نص ملصق من الحافظة', 'أرسل إلى الحاسوب', '⬆️');
                 return;
             }
         } catch (e) {}
-        const input = document.getElementById('textInput');
-        input.focus();
-        alert('الصق النص في الحقل ثم اضغط "إرسال" أو الصق مباشرة من لوحة المفاتيح.');
+        document.getElementById('textInput').focus();
+        alert('الصق النص داخل المربع ثم اضغط "إرسال".');
     }
 
     function uploadFile(file) {
@@ -524,26 +1177,49 @@
         prog.innerText = 'جاري رفع: ' + file.name + '...';
         const formData = new FormData();
         formData.append('file', file);
+
         fetch(serverBaseUrl + '/upload', { method: 'POST', body: formData })
             .then(function(r) { return r.json(); })
-            .then(function() { prog.innerText = '✅ تم إرسال ' + file.name; addHistory('ملف مرسل', file.name); setTimeout(function() { prog.innerText = ''; }, 3000); })
+            .then(function() {
+                prog.innerText = '✅ تم إرسال ' + file.name;
+                addHistory(file.name, 'أرسل إلى الحاسوب', '⬆️');
+                setTimeout(function() { prog.innerText = ''; }, 3000);
+            })
             .catch(function() { prog.innerText = '❌ فشل الإرسال'; });
     }
 
-    function addHistory(type, detail) {
-        const time = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-        historyItems.unshift({ type: type, detail: detail, time: time });
+    function addHistory(title, sub, icon) {
+        const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        historyItems.unshift({ title: title, sub: sub, time: time, icon: icon || '⬆️' });
         renderHistory();
     }
 
     function renderHistory() {
         const box = document.getElementById('historyList');
-        if (!historyItems.length) { box.innerHTML = '<p style="color: var(--text-muted); font-size: 13px; text-align: center;">السجل فارغ حالياً.</p>'; return; }
-        box.innerHTML = historyItems.map(function(i) { return '<div class="setting-row"><div><strong>' + i.type + '</strong><p style="font-size:12px; color:var(--text-muted);">' + i.detail + '</p></div><span style="font-size:11px; color:var(--primary);">' + i.time + '</span></div>'; }).join('');
+        if (!historyItems.length) {
+            box.innerHTML = '<p style="color: #475569; font-size: 13px; text-align: center; padding: 8px 0;">السجل فارغ حالياً.</p>';
+            return;
+        }
+        box.innerHTML = historyItems.map(function(i) {
+            return '<div class="history-row">' +
+                '<div class="history-right">' +
+                    '<div class="history-icon">' + i.icon + '</div>' +
+                    '<div><div class="history-title">' + i.title + '</div><div class="history-sub">' + i.sub + '</div></div>' +
+                '</div>' +
+                '<span class="history-time">' + i.time + '</span>' +
+            '</div>';
+        }).join('');
     }
 
-    function clearHistory() { historyItems = []; renderHistory(); }
-    window.onload = function() { const saved = localStorage.getItem('orbit_server_url'); if (saved) document.getElementById('ipInput').value = saved; };
+    function clearHistory() {
+        historyItems = [];
+        renderHistory();
+    }
+
+    window.onload = function() {
+        const saved = localStorage.getItem('orbit_server_url');
+        if (saved) document.getElementById('ipInput').value = saved;
+    };
 </script>
 </body>
 </html>
