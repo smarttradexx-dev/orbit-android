@@ -84,36 +84,40 @@
             color: #FFFFFF;
         }
         .mini-brand-icon {
-            width: 38px;
-            height: 38px;
+            width: 46px;
+            height: 46px;
             border-radius: 12px;
+            object-fit: contain;
+            background: #0B194C;
+            padding: 3px;
             box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
         }
 
         /* شاشة الاتصال الرئيسية */
         .hero-section {
             text-align: center;
-            padding-top: 8px;
+            padding-top: 6px;
         }
         .orbit-hero-logo {
-            width: 260px;
-            max-width: 82%;
+            width: 295px;
+            max-width: 92%;
             height: auto;
             margin: 0 auto 8px;
             display: block;
-            filter: drop-shadow(0 8px 20px rgba(0, 162, 255, 0.35));
+            border-radius: 18px;
+            filter: drop-shadow(0 8px 22px rgba(0, 162, 255, 0.35));
         }
         .hero-subtitle {
             color: #CBD5E1;
             font-size: 14px;
             line-height: 1.65;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             font-weight: 500;
         }
         .qr-frame-card {
-            width: 220px;
-            height: 220px;
-            margin: 0 auto 14px;
+            width: 210px;
+            height: 210px;
+            margin: 0 auto 12px;
             background: var(--card-bg);
             border-radius: 28px;
             position: relative;
@@ -157,7 +161,7 @@
         .qr-hint {
             color: #CBD5E1;
             font-size: 13px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
         .btn-scan {
             width: 100%;
@@ -188,7 +192,7 @@
             cursor: pointer;
         }
         .or-divider {
-            margin: 14px 0 8px;
+            margin: 12px 0 6px;
             color: #94A3B8;
             font-size: 13px;
             font-weight: 700;
@@ -244,7 +248,7 @@
             flex-shrink: 0;
         }
         .security-footer {
-            margin-top: 18px;
+            margin-top: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -650,6 +654,23 @@
             gap: 8px;
         }
 
+        /* توقيع أسفل الواجهات */
+        .author-credit-box {
+            margin-top: 16px;
+            padding: 10px 16px;
+            border-radius: 16px;
+            background: rgba(15, 29, 64, 0.82);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            text-align: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+        }
+        .author-credit-text {
+            font-size: 13.5px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            color: #7DD3FC;
+        }
+
         /* شريط التنقل السفلي */
         nav {
             position: fixed;
@@ -688,38 +709,7 @@
     <!-- الشاشة 1: اتصال -->
     <div id="screen-connect" class="screen active">
         <div class="hero-section">
-            <!-- شعار Orbit ثلاثي الأبعاد المداري -->
-            <svg class="orbit-hero-logo" viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="ringGrad" x1="30" y1="120" x2="320" y2="20" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#0052CC"/>
-                        <stop offset="50%" stop-color="#22D3EE"/>
-                        <stop offset="100%" stop-color="#38BDF8"/>
-                    </linearGradient>
-                    <linearGradient id="letterGrad" x1="120" y1="30" x2="290" y2="120" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#1D4ED8"/>
-                        <stop offset="100%" stop-color="#0F296E"/>
-                    </linearGradient>
-                    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#67E8F9"/>
-                        <stop offset="65%" stop-color="#0284C7"/>
-                        <stop offset="100%" stop-color="#0B1E4D"/>
-                    </radialGradient>
-                </defs>
-                <!-- الحلقة الخلفية -->
-                <path d="M58 92 C42 54, 135 16, 255 18 C295 19, 316 32, 304 49" stroke="url(#ringGrad)" stroke-width="11" stroke-linecap="round"/>
-                <!-- حرف O مع تفاصيل الدارات -->
-                <circle cx="105" cy="78" r="36" fill="url(#coreGlow)" stroke="#38BDF8" stroke-width="4"/>
-                <circle cx="105" cy="78" r="24" stroke="#A5F3FC" stroke-width="1.5" stroke-dasharray="4 3"/>
-                <path d="M90 78 H120 M105 63 V93 M95 68 L115 88" stroke="#E0F2FE" stroke-width="1.8" stroke-linecap="round"/>
-                <circle cx="105" cy="78" r="5" fill="#FFFFFF"/>
-                <!-- حروف rbit -->
-                <text x="148" y="102" fill="url(#letterGrad)" stroke="#38BDF8" stroke-width="1.5" font-size="68" font-weight="900" font-family="Segoe UI, Arial, sans-serif">rbit</text>
-                <!-- الحلقة الأمامية المضيئة -->
-                <path d="M54 96 C64 128, 175 112, 282 54 C302 43, 312 33, 305 26" stroke="url(#ringGrad)" stroke-width="9" stroke-linecap="round"/>
-                <path d="M88 106 C140 105, 222 82, 288 44" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round"/>
-                <text x="190" y="124" fill="#64748B" font-size="10.5" font-weight="800" letter-spacing="1.6" font-family="Segoe UI, Arial, sans-serif">SYNC &amp; SHARE INFINITELY</text>
-            </svg>
+            <img src="Glossy Orbit Tech Logo.png" alt="Orbit - SYNC & SHARE INFINITELY" class="orbit-hero-logo" onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='orbit-logo.png';}else{this.src='1002007191.png';}">
 
             <p class="hero-subtitle">مزامنة الملفات والحافظة بين هاتفك وحاسوبك<br>عبر شبكتك المحلية - بدون إنترنت</p>
 
@@ -731,7 +721,6 @@
                 <span class="qr-corner qr-br"></span>
                 <div class="qr-scan-line"></div>
                 <video id="qrVideo" playsinline></video>
-                <!-- أيقونة QR المركزية -->
                 <svg width="86" height="86" viewBox="0 0 86 86" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect x="8" y="8" width="26" height="26" rx="6" stroke="#1E293B" stroke-width="6"/>
                     <rect x="17" y="17" width="8" height="8" rx="2" fill="#1E293B"/>
@@ -777,6 +766,10 @@
                 </svg>
                 <span>اتصال محلي مباشر - لا تمر أي بيانات عبر الإنترنت</span>
             </div>
+
+            <div class="author-credit-box">
+                <div class="author-credit-text">برمجة وتصميم الطالبة أمل زمو</div>
+            </div>
         </div>
     </div>
 
@@ -784,12 +777,7 @@
     <div id="screen-workspace" class="screen">
         <div class="workspace-header">
             <div class="mini-brand">
-                <svg class="mini-brand-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="48" height="48" rx="14" fill="#0B1E4D"/>
-                    <ellipse cx="24" cy="24" rx="17" ry="7.5" transform="rotate(-28 24 24)" stroke="#22D3EE" stroke-width="2.8"/>
-                    <circle cx="24" cy="24" r="7" fill="#0284C7" stroke="#67E8F9" stroke-width="1.8"/>
-                    <circle cx="37" cy="16" r="3" fill="#38BDF8"/>
-                </svg>
+                <img src="Glossy Orbit Tech Logo.png" alt="Orbit" class="mini-brand-icon" onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='orbit-logo.png';}else{this.src='1002007191.png';}">
                 <span>Orbit</span>
             </div>
             <div id="statusBadge" class="status-pill">
@@ -860,6 +848,10 @@
             <span>⚡</span>
             <span>تُحفظ الملفات المستلمة تلقائياً في مجلد <strong dir="ltr">Orbit_Send</strong></span>
         </div>
+
+        <div class="author-credit-box">
+            <div class="author-credit-text">برمجة وتصميم الطالبة أمل زمو</div>
+        </div>
     </div>
 
     <!-- الشاشة 3: الإعدادات والسجل -->
@@ -913,6 +905,10 @@
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
             </svg>
             <span>Orbit v1.0.0 - يعمل محلياً بالكامل بدون إنترنت</span>
+        </div>
+
+        <div class="author-credit-box">
+            <div class="author-credit-text">برمجة وتصميم الطالبة أمل زمو</div>
         </div>
     </div>
 </div>
