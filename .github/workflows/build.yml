@@ -23,7 +23,7 @@ jobs:
           MAIN_DIR="$ANDROID_DIR/app/src/main"
           mkdir -p "$MAIN_DIR/assets"
           
-          3. HTML_FILE=$(find extracted -path "*/public/index.html" | head -n 1)
+         HTML_FILE=$(find extracted -path "*/public/index.html" | head -n 1)
 
           JAVA_FILE=$(find "$MAIN_DIR" -name "MainActivity.java" | head -n 1)
           PKG_NAME=$(grep -m 1 "^package " "$JAVA_FILE")
