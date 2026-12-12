@@ -20,7 +20,7 @@ jobs:
           set -e
           unzip -q Orbit-source.zip -d extracted
 
-      - name: Configure Android WebView & Assets
+      - name: Configure Android WebView, Assets & App Icon
         run: |
           set -e
           ANDROID_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
@@ -39,6 +39,49 @@ jobs:
           else
             echo "index.html not found in repository root"
             exit 1
+          fi
+
+          LOGO_SRC=""
+          if [ -f "Glossy Orbit Tech Logo.png" ]; then
+            LOGO_SRC="Glossy Orbit Tech Logo.png"
+          elif [ -f "orbit-logo.png" ]; then
+            LOGO_SRC="orbit-logo.png"
+          elif [ -f "1002007191.png" ]; then
+            LOGO_SRC="1002007191.png"
+          fi
+
+          if [ -n "$LOGO_SRC" ]; then
+            cp "$LOGO_SRC" "$MAIN_DIR/assets/Glossy Orbit Tech Logo.png"
+            cp "$LOGO_SRC" "$MAIN_DIR/assets/orbit-logo.png"
+            cp "$LOGO_SRC" "$MAIN_DIR/assets/1002007191.png"
+
+            python3 - "$LOGO_SRC" "$MAIN_DIR/res" << 'PYEOF'
+          import os
+          import sys
+          from PIL import Image
+
+          src_path, res_dir = sys.argv[1], sys.argv[2]
+          im = Image.open(src_path).convert("RGBA")
+          w, h = im.size
+          side = min(w, h)
+          left = (w - side) // 2
+          top = (h - side) // 2
+          square_im = im.crop((left, top, left + side, top + side))
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, px in sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = square_im.resize((px, px), Image.Resampling.LANCZOS)
+              for name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                  resized.save(os.path.join(out_dir, name), format="PNG")
+          PYEOF
           fi
 
           python3 - "$MAIN_DIR/AndroidManifest.xml" << 'PYEOF'
@@ -102,13 +145,13 @@ jobs:
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   if (Build.VERSION.SDK_INT >= 21) {
-                      getWindow().setStatusBarColor(Color.parseColor("#0B132B"));
+                      getWindow().setStatusBarColor(Color.parseColor("#060D1E"));
                   }
                   if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                       requestPermissions(new String[]{Manifest.permission.CAMERA}, 100);
                   }
                   webView = new WebView(this);
-                  webView.setBackgroundColor(Color.parseColor("#0B132B"));
+                  webView.setBackgroundColor(Color.parseColor("#060D1E"));
                   WebSettings s = webView.getSettings();
                   s.setJavaScriptEnabled(true);
                   s.setDomStorageEnabled(true);
@@ -178,7 +221,7 @@ jobs:
           if [ -f "$DEBUG_APK" ]; then
             cp "$DEBUG_APK" "$GITHUB_WORKSPACE/Orbit.apk"
           else
-            cp "$(find app/build/outputs/apk -name "*.apk" | head -n 1)" "$GITHUB_WORKSPACE/Orbit.apk"
+            cp "$(find app/build/outputs/apk -name "*.apk" \vert{} head -n 1)" "$GITHUB_WORKSPACE/Orbit.apk"
           fi
 
       - name: Upload Orbit APK
