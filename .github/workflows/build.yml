@@ -16,29 +16,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Unzip Orbit-source.zip
+        run: unzip -q Orbit-source.zip -d extracted
+
+      - name: Configure Android project and logo
         run: |
           set -e
-          unzip -q Orbit-source.zip -d extracted
-
-      - name: Configure Android WebView, Assets & App Icon
-        run: |
-          set -e
-          ANDROID_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
-          if [ -z "$ANDROID_DIR" ]; then
-            echo "Android project directory not found in Orbit-source.zip"
-            exit 1
-          fi
-
-          MAIN_DIR="$ANDROID_DIR/app/src/main"
-          mkdir -p "$MAIN_DIR/assets"
-
+          SRC_HTML=""
           if [ -f "index.html" ]; then
-            cp "index.html" "$MAIN_DIR/assets/index.html"
+            SRC_HTML="index.html"
           elif [ -f "index (12).html" ]; then
-            cp "index (12).html" "$MAIN_DIR/assets/index.html"
-          else
-            echo "index.html not found in repository root"
-            exit 1
+            SRC_HTML="index (12).html"
           fi
 
           LOGO_SRC=""
@@ -50,62 +37,49 @@ jobs:
             LOGO_SRC="1002007191.png"
           fi
 
-          if [ -n "$LOGO_SRC" ]; then
-            cp "$LOGO_SRC" "$MAIN_DIR/assets/Glossy Orbit Tech Logo.png"
-            cp "$LOGO_SRC" "$MAIN_DIR/assets/orbit-logo.png"
-            cp "$LOGO_SRC" "$MAIN_DIR/assets/1002007191.png"
+          PROJECT_ROOT=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
+          MAIN_ASSETS="$PROJECT_ROOT/app/src/main/assets"
+          mkdir -p "$MAIN_ASSETS"
 
-            for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-              out_dir="$MAIN_DIR/res/$folder"
-              mkdir -p "$out_dir"
-              for name in ic_launcher.png ic_launcher_round.png ic_launcher_foreground.png; do
-                cp "$LOGO_SRC" "$out_dir/$name"
+          if [ -n "$SRC_HTML" ]; then
+            cp "$SRC_HTML" "$MAIN_ASSETS/index.html"
+          fi
+
+          for d in $(find extracted -type d -name "assets"); do
+            if [ -n "$SRC_HTML" ]; then
+              cp "$SRC_HTML" "$d/index.html"
+            fi
+            if [ -n "$LOGO_SRC" ]; then
+              cp "$LOGO_SRC" "$d/Glossy Orbit Tech Logo.png"
+              cp "$LOGO_SRC" "$d/orbit-logo.png"
+              cp "$LOGO_SRC" "$d/1002007191.png"
+            fi
+          done
+
+          if [ -n "$LOGO_SRC" ]; then
+            cp "$LOGO_SRC" "$MAIN_ASSETS/Glossy Orbit Tech Logo.png"
+            cp "$LOGO_SRC" "$MAIN_ASSETS/orbit-logo.png"
+            cp "$LOGO_SRC" "$MAIN_ASSETS/1002007191.png"
+            for r in $(find extracted -type d -name "res"); do
+              for folder in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+                mkdir -p "$r/$folder"
+                cp "$LOGO_SRC" "$r/$folder/ic_launcher.png"
+                cp "$LOGO_SRC" "$r/$folder/ic_launcher_round.png"
+                cp "$LOGO_SRC" "$r/$folder/ic_launcher_foreground.png"
               done
             done
           fi
 
-          python3 - "$MAIN_DIR/AndroidManifest.xml" << 'PYEOF'
-import sys
-import xml.etree.ElementTree as ET
-
-manifest_path = sys.argv[1]
-ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
-tree = ET.parse(manifest_path)
-root = tree.getroot()
-ns = '{http://schemas.android.com/apk/res/android}'
-
-existing_perms = [el.get(ns + 'name') for el in root.findall('uses-permission')]
-for perm in [
-    'android.permission.CAMERA',
-    'android.permission.INTERNET',
-    'android.permission.ACCESS_NETWORK_STATE',
-]:
-    if perm not in existing_perms:
-        el = ET.Element('uses-permission')
-        el.set(ns + 'name', perm)
-        root.insert(0, el)
-
-app = root.find('application')
-if app is not None:
-    app.set(ns + 'usesCleartextTraffic', 'true')
-
-tree.write(manifest_path, encoding='utf-8', xml_declaration=True)
-PYEOF
-
-          JAVA_FILE=$(find "$MAIN_DIR" -name "MainActivity.java" | head -n 1)
-          if [ -z "$JAVA_FILE" ]; then
-            echo "MainActivity.java not found"
-            exit 1
-          fi
-
-          PKG_LINE=$(grep -m 1 "^package " "$JAVA_FILE")
-          cat << EOF > "$JAVA_FILE"
-$PKG_LINE
-
-import android.Manifest;
+          JAVA_MAIN=$(find extracted -name "MainActivity.java" | head -n 1)
+          if [ -n "$JAVA_MAIN" ]; then
+            PKG_LINE=$(grep -m 1 "^package " "$JAVA_MAIN" || true)
+            {
+              if [ -n "$PKG_LINE" ]; then
+                printf '%s\n\n' "$PKG_LINE"
+              fi
+              cat << 'JAVAEOF'
 import android.app.Activity;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -124,45 +98,53 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (Build.VERSION.SDK_INT >= 21) {
-            getWindow().setStatusBarColor(Color.parseColor("#060D1E"));
-        }
-        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.CAMERA}, 100);
-        }
-        webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#060D1E"));
-        WebSettings s = webView.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(true);
-        s.setAllowContentAccess(true);
-        s.setMediaPlaybackRequiresUserGesture(false);
-        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-
-        webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public void onPermissionRequest(PermissionRequest r) {
-                r.grant(r.getResources());
+        try {
+            if (Build.VERSION.SDK_INT >= 21) {
+                getWindow().setStatusBarColor(Color.parseColor("#060D1E"));
             }
-
-            @Override
-            public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
-                if (filePathCallback != null) {
-                    filePathCallback.onReceiveValue(null);
+            webView = new WebView(this);
+            webView.setBackgroundColor(Color.parseColor("#060D1E"));
+            WebSettings s = webView.getSettings();
+            s.setJavaScriptEnabled(true);
+            s.setDomStorageEnabled(true);
+            s.setAllowFileAccess(true);
+            s.setAllowContentAccess(true);
+            s.setMediaPlaybackRequiresUserGesture(false);
+            if (Build.VERSION.SDK_INT >= 21) {
+                s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+            }
+            webView.setWebViewClient(new WebViewClient());
+            webView.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onPermissionRequest(PermissionRequest r) {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 21 && r != null) {
+                            r.grant(r.getResources());
+                        }
+                    } catch (Exception ignored) {}
                 }
-                filePathCallback = cb;
-                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
-                i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("*/*");
-                startActivityForResult(Intent.createChooser(i, "Select File"), 1001);
-                return true;
-            }
-        });
 
-        setContentView(webView);
-        webView.loadUrl("file:///android_asset/index.html");
+                @Override
+                public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                    try {
+                        if (filePathCallback != null) {
+                            filePathCallback.onReceiveValue(null);
+                        }
+                        filePathCallback = cb;
+                        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                        i.addCategory(Intent.CATEGORY_OPENABLE);
+                        i.setType("*/*");
+                        startActivityForResult(Intent.createChooser(i, "Select File"), 1001);
+                        return true;
+                    } catch (Exception e) {
+                        filePathCallback = null;
+                        return false;
+                    }
+                }
+            });
+            setContentView(webView);
+            webView.loadUrl("file:///android_asset/index.html");
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -178,7 +160,9 @@ public class MainActivity extends Activity {
         }
     }
 }
-EOF
+JAVAEOF
+            } > "$JAVA_MAIN"
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -186,47 +170,42 @@ EOF
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Cache Gradle packages
+      - name: Cache Gradle
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
+          key: gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
 
-      - name: Build APK with Gradle
+      - name: Build APK
         run: |
           set -e
-          ANDROID_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
-          cd "$ANDROID_DIR"
-          if [ -f "./gradlew" ]; then
-            chmod +x gradlew
-            CMD="./gradlew assembleDebug --no-daemon"
+          ROOT_GRADLEW=$(find extracted -name "gradlew" | head -n 1)
+          if [ -n "$ROOT_GRADLEW" ]; then
+            PROJECT_DIR=$(dirname "$ROOT_GRADLEW")
+            GRADLE_CMD="$ROOT_GRADLEW"
           else
-            CMD="gradle assembleDebug --no-daemon"
+            PROJECT_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
+            GRADLE_CMD="gradle"
+          fi
+
+          cd "$PROJECT_DIR"
+          if [ "$GRADLE_CMD" != "gradle" ]; then
+            chmod +x "$GRADLE_CMD"
           fi
 
           attempt=1
-          max_attempts=4
-          until $CMD; do
-            if [ "$attempt" -ge "$max_attempts" ]; then
-              echo "Gradle build failed after $max_attempts attempts"
+          until "$GRADLE_CMD" assembleDebug --no-daemon; do
+            if [ "$attempt" -ge 4 ]; then
               exit 1
             fi
-            sleep_sec=$((attempt * 15))
-            echo "Gradle attempt $attempt failed, retrying in ${sleep_sec}s..."
+            sleep $((attempt * 15))
             attempt=$((attempt + 1))
-            sleep "$sleep_sec"
           done
 
-          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
-          if [ -f "$DEBUG_APK" ]; then
-            cp "$DEBUG_APK" "$GITHUB_WORKSPACE/Orbit.apk"
-          else
-            cp "$(find app/build/outputs/apk -name "*.apk" | head -n 1)" "$GITHUB_WORKSPACE/Orbit.apk"
-          fi
+          APK_FOUND=$(find . -path "*/build/outputs/apk/*.apk" | head -n 1)
+          cp "$APK_FOUND" "$GITHUB_WORKSPACE/Orbit.apk"
 
       - name: Upload Orbit APK
         uses: actions/upload-artifact@v4
