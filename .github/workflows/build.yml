@@ -65,32 +65,32 @@ jobs:
           fi
 
           python3 - "$MAIN_DIR/AndroidManifest.xml" << 'PYEOF'
-          import sys
-          import xml.etree.ElementTree as ET
+import sys
+import xml.etree.ElementTree as ET
 
-          manifest_path = sys.argv[1]
-          ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
-          tree = ET.parse(manifest_path)
-          root = tree.getroot()
-          ns = '{http://schemas.android.com/apk/res/android}'
+manifest_path = sys.argv[1]
+ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
+tree = ET.parse(manifest_path)
+root = tree.getroot()
+ns = '{http://schemas.android.com/apk/res/android}'
 
-          existing_perms = [el.get(ns + 'name') for el in root.findall('uses-permission')]
-          for perm in [
-              'android.permission.CAMERA',
-              'android.permission.INTERNET',
-              'android.permission.ACCESS_NETWORK_STATE',
-          ]:
-              if perm not in existing_perms:
-                  el = ET.Element('uses-permission')
-                  el.set(ns + 'name', perm)
-                  root.insert(0, el)
+existing_perms = [el.get(ns + 'name') for el in root.findall('uses-permission')]
+for perm in [
+    'android.permission.CAMERA',
+    'android.permission.INTERNET',
+    'android.permission.ACCESS_NETWORK_STATE',
+]:
+    if perm not in existing_perms:
+        el = ET.Element('uses-permission')
+        el.set(ns + 'name', perm)
+        root.insert(0, el)
 
-          app = root.find('application')
-          if app is not None:
-              app.set(ns + 'usesCleartextTraffic', 'true')
+app = root.find('application')
+if app is not None:
+    app.set(ns + 'usesCleartextTraffic', 'true')
 
-          tree.write(manifest_path, encoding='utf-8', xml_declaration=True)
-          PYEOF
+tree.write(manifest_path, encoding='utf-8', xml_declaration=True)
+PYEOF
 
           JAVA_FILE=$(find "$MAIN_DIR" -name "MainActivity.java" | head -n 1)
           if [ -z "$JAVA_FILE" ]; then
@@ -100,70 +100,136 @@ jobs:
 
           PKG_LINE=$(grep -m 1 "^package " "$JAVA_FILE")
           cat << EOF > "$JAVA_FILE"
-          $PKG_LINE
+$PKG_LINE
 
-          import android.Manifest;
-          import android.app.Activity;
-          import android.content.Intent;
-          import android.content.pm.PackageManager;
-          import android.graphics.Color;
-          import android.net.Uri;
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.webkit.PermissionRequest;
-          import android.webkit.ValueCallback;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
-          public class MainActivity extends Activity {
-              private WebView webView;
-              private ValueCallback<Uri[]> filePathCallback;
+public class MainActivity extends Activity {
+    private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
 
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  if (Build.VERSION.SDK_INT >= 21) {
-                      getWindow().setStatusBarColor(Color.parseColor("#060D1E"));
-                  }
-                  if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                      requestPermissions(new String[]{Manifest.permission.CAMERA}, 100);
-                  }
-                  webView = new WebView(this);
-                  webView.setBackgroundColor(Color.parseColor("#060D1E"));
-                  WebSettings s = webView.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setAllowFileAccess(true);
-                  s.setAllowContentAccess(true);
-                  s.setMediaPlaybackRequiresUserGesture(false);
-                  s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT >= 21) {
+            getWindow().setStatusBarColor(Color.parseColor("#060D1E"));
+        }
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, 100);
+        }
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.parseColor("#060D1E"));
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
-                  webView.setWebViewClient(new WebViewClient());
-                  webView.setWebChromeClient(new WebChromeClient() {
-                      @Override
-                      public void onPermissionRequest(PermissionRequest r) {
-                          r.grant(r.getResources());
-                      }
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(PermissionRequest r) {
+                r.grant(r.getResources());
+            }
 
-                      @Override
-                      public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
-                          if (filePathCallback != null) {
-                              filePathCallback.onReceiveValue(null);
-                          }
-                          filePathCallback = cb;
-                          Intent i = new Intent(Intent.ACTION_GET_CONTENT);
-                          i.addCategory(Intent.CATEGORY_OPENABLE);
-                          i.setType("*/*");
-                          startActivityForResult(Intent.createChooser(i, "Select File"), 1001);
-                          return true;
-                      }
-                  });
+            @Override
+            public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                startActivityForResult(Intent.createChooser(i, "Select File"), 1001);
+                return true;
+            }
+        });
 
-                  setContentView(webView);
-                  webView.loadUrl("file:///android_asset/index.html");
-              }
+        setContentView(webView);
+        webView.loadUrl("file:///android_asset/index.html");
+    }
 
-              @Override
-              
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == 1001 && filePathCallback != null) {
+            Uri[] results = null;
+            if (res == RESULT_OK && data != null && data.getData() != null) {
+                results = new Uri[]{data.getData()};
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+        }
+    }
+}
+EOF
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Build APK with Gradle
+        run: |
+          set -e
+          ANDROID_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
+          cd "$ANDROID_DIR"
+          if [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            CMD="./gradlew assembleDebug --no-daemon"
+          else
+            CMD="gradle assembleDebug --no-daemon"
+          fi
+
+          attempt=1
+          max_attempts=4
+          until $CMD; do
+            if [ "$attempt" -ge "$max_attempts" ]; then
+              echo "Gradle build failed after $max_attempts attempts"
+              exit 1
+            fi
+            sleep_sec=$((attempt * 15))
+            echo "Gradle attempt $attempt failed, retrying in ${sleep_sec}s..."
+            attempt=$((attempt + 1))
+            sleep "$sleep_sec"
+          done
+
+          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
+          if [ -f "$DEBUG_APK" ]; then
+            cp "$DEBUG_APK" "$GITHUB_WORKSPACE/Orbit.apk"
+          else
+            cp "$(find app/build/outputs/apk -name "*.apk" | head -n 1)" "$GITHUB_WORKSPACE/Orbit.apk"
+          fi
+
+      - name: Upload Orbit APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orbit-APK
+          path: Orbit.apk
