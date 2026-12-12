@@ -50,12 +50,51 @@ jobs:
             done
           fi
 
-          MANIFEST="$MAIN_DIR/AndroidManifest.xml"
-          if [ -f "$MANIFEST" ]; then
-            python3 -c 'import sys, xml.etree.ElementTree as ET; p=sys.argv[1]; ET.register_namespace("android","http://schemas.android.com/apk/res/android"); t=ET.parse(p); r=t.getroot(); ns="{http://schemas.android.com/apk/res/android}"; perms=[e.get(ns+"name") for e in r.findall("uses-permission")]; [r.insert(0, ET.Element("uses-permission", {ns+"name": x})) for x in ["android.permission.CAMERA","android.permission.INTERNET","android.permission.ACCESS_NETWORK_STATE"] if x not in perms]; app=r.find("application"); app.set(ns+"usesCleartextTraffic","true") if app is not None else None; t.write(p, encoding="utf-8", xml_declaration=True)' "$MANIFEST"
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+
+      - name: Build APK
+        run: |
+          set -e
+          ROOT_GRADLEW=$(find extracted -name "gradlew" | head -n 1)
+          if [ -n "$ROOT_GRADLEW" ]; then
+            PROJECT_DIR=$(dirname "$ROOT_GRADLEW")
+            GRADLE_CMD="$ROOT_GRADLEW"
+          else
+            PROJECT_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
+            GRADLE_CMD="gradle"
           fi
 
-          JAVA_FILE=$(find "$MAIN_DIR" -name "MainActivity.java" | head -n 1)
-          if [ -n "$JAVA_FILE" ]; then
-            PKG_LINE=$(grep -m 1 "^package " "$JAVA_FILE")
-            printf '%s\n\nimport android.app.Activity;\nimport android.content.Intent;\nimport android.graphics.Color;\nimport android.net.Uri;\nimport android.os.Build;\nimport android.os.Bundle;\nimport android.webkit.PermissionRequest;\nimport android.webkit.ValueCallback;\nimport android.webkit.WebChromeClient;\nimport android.webkit.WebSettings;\nimport android.webkit.WebView;\nimport android.webkit.WebViewClient;\n\npublic class MainActivity extends Activity {\n    private WebView webView;\n    private ValueCallback<Uri[]> filePathCallback;\n\n    @Override\n    protected void onCreate(Bundle savedInstanceState) {\n        super.onCreate(savedInstanceState);\n        try {\n            if (Build.VERSION.SDK_INT >= 21) {\n                getWindow().setStatusBarColor(Color.parseColor("#060D1E"));\n            }\n            webView = new WebView(this);\n            webView.setBackgroundColor(Color.parseColor("#060D1E"));\n            WebSettings s = webView.getSettings();\n            s.setJavaScriptEnabled(true);\n            s.setDomStorageEnabled(true);\n            s.setAllowFileAccess(true);\n            s.setAllowContentAccess(true);\n            s.setMediaPlaybackRequiresUserGesture(false);\n            if (Build.VERSION.SDK_INT >= 21) {\n                s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);\n            }\n            webView.setWebViewClient(new WebViewClient());\n            webView.setWebChromeClient(new WebChromeClient() {\n                @Override\n                public void onPermissionRequest(PermissionRequest r) {\n                    try {\n                        if (Build.VERSION.SDK_INT >= 21 && r != null) {\n                            r.grant(r.getResources());\n                        }\n                    } catch (Exception ignored) {}\n                }\n                @Override\n                public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {\n                    try {\n                        if (filePathCallback != null) {\n                            filePathCallback.onReceiveValue(null);\n                        }\n                        filePathCallback = cb;\n                        Intent i = new Intent(Intent.ACTION_GET_CONTENT);\n                        i.addCategory(Intent.CATEGORY_OPENABLE);\n                        i.setType("*/*");\n                        startActivityForResult(Intent.createChooser(i, "Select File"), 1001);\n                        return true;\n                    } catch (Exception e) {\n                        filePathCallback = null;\n                        return false;\n                    }\n                }\n            });\n            setContentView(webView);\n            webView.loadUrl("file:///android_asset/index.html");\n        } catch (Exception ignored) {}\n    }\n\n    @Override\n    protected void onActivityResult(int req, int res, Intent data) {\n        super.onActivityResult(req, res, data);\n        if (req == 
+          cd "$PROJECT_DIR"
+          if [ "$GRADLE_CMD" != "gradle" ]; then
+            chmod +x "$GRADLE_CMD"
+          fi
+
+          attempt=1
+          until "$GRADLE_CMD" assembleDebug --no-daemon; do
+            if [ "$attempt" -ge 4 ]; then
+              exit 1
+            fi
+            sleep $((attempt * 15))
+            attempt=$((attempt + 1))
+          done
+
+          APK_FOUND=$(find . -path "*/build/outputs/apk/*.apk" | head -n 1)
+          cp "$APK_FOUND" "$GITHUB_WORKSPACE/Orbit.apk"
+
+      - name: Upload Orbit APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orbit-APK
+          path: Orbit.apk
