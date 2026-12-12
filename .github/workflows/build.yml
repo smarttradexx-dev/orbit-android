@@ -166,46 +166,4 @@ jobs:
               }
 
               @Override
-              protected void onActivityResult(int req, int res, Intent data) {
-                  super.onActivityResult(req, res, data);
-                  if (req == 1001 && filePathCallback != null) {
-                      Uri[] results = null;
-                      if (res == RESULT_OK && data != null && data.getData() != null) {
-                          results = new Uri[]{data.getData()};
-                      }
-                      filePathCallback.onReceiveValue(results);
-                      filePathCallback = null;
-                  }
-              }
-          }
-          EOF
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Build APK with Gradle
-        run: |
-          set -e
-          ANDROID_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
-          cd "$ANDROID_DIR"
-          if [ -f "./gradlew" ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug
-          else
-            gradle assembleDebug
-          fi
-          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
-          if [ -f "$DEBUG_APK" ]; then
-            cp "$DEBUG_APK" "$GITHUB_WORKSPACE/Orbit.apk"
-          else
-            cp "$(find app/build/outputs/apk -name "*.apk" | head -n 1)" "$GITHUB_WORKSPACE/Orbit.apk"
-          fi
-
-      - name: Upload Orbit APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Orbit-APK
-          path: Orbit.apk
+              
