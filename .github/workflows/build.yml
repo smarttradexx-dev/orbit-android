@@ -1,0 +1,51 @@
+name: Build Orbit APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Unzip Orbit-source.zip
+        run: unzip -q Orbit-source.zip -d extracted
+
+      - name: Configure Android WebView & Assets
+        run: |
+          ANDROID_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
+          MAIN_DIR="$ANDROID_DIR/app/src/main"
+          mkdir -p "$MAIN_DIR/assets"
+          cp index.html "$MAIN_DIR/assets/index.html"
+
+          MANIFEST="$MAIN_DIR/AndroidManifest.xml"
+          sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-permission android:name="android.permission.INTERNET" \/>\n    <application android:usesCleartextTraffic="true" /' "$MANIFEST"
+
+          JAVA_FILE=$(find "$MAIN_DIR" -name "MainActivity.java" | head -n 1)
+          PKG_NAME=$(grep -m 1 "^package " "$JAVA_FILE")
+          echo "UEFDS0FHRV9QTEFDRUhPTERFUgoKaW1wb3J0IGFuZHJvaWQuTWFuaWZlc3Q7CmltcG9ydCBhbmRyb2lkLmFwcC5BY3Rpdml0eTsKaW1wb3J0IGFuZHJvaWQuY29udGVudC5JbnRlbnQ7CmltcG9ydCBhbmRyb2lkLmNvbnRlbnQucG0uUGFja2FnZU1hbmFnZXI7CmltcG9ydCBhbmRyb2lkLmdyYXBoaWNzLkNvbG9yOwppbXBvcnQgYW5kcm9pZC5uZXQuVXJpOwppbXBvcnQgYW5kcm9pZC5vcy5CdWlsZDsKaW1wb3J0IGFuZHJvaWQub3MuQnVuZGxlOwppbXBvcnQgYW5kcm9pZC53ZWJraXQuUGVybWlzc2lvblJlcXVlc3Q7CmltcG9ydCBhbmRyb2lkLndlYmtpdC5WYWx1ZUNhbGxiYWNrOwppbXBvcnQgYW5kcm9pZC53ZWJraXQuV2ViQ2hyb21lQ2xpZW50OwppbXBvcnQgYW5kcm9pZC53ZWJraXQuV2ViU2V0dGluZ3M7CmltcG9ydCBhbmRyb2lkLndlYmtpdC5XZWJWaWV3OwppbXBvcnQgYW5kcm9pZC53ZWJraXQuV2ViVmlld0NsaWVudDsKCnB1YmxpYyBjbGFzcyBNYWluQWN0aXZpdHkgZXh0ZW5kcyBBY3Rpdml0eSB7CiAgICBwcml2YXRlIFdlYlZpZXcgd2ViVmlldzsKICAgIHByaXZhdGUgVmFsdWVDYWxsYmFjazxVcmlbXT4gZmlsZVBhdGhDYWxsYmFjazsKCiAgICBAT3ZlcnJpZGUKICAgIHByb3RlY3RlZCB2b2lkIG9uQ3JlYXRlKEJ1bmRsZSBzYXZlZEluc3RhbmNlU3RhdGUpIHsKICAgICAgICBzdXBlci5vbkNyZWF0ZShzYXZlZEluc3RhbmNlU3RhdGUpOwogICAgICAgIGlmIChCdWlsZC5WRVJTSU9OLlNES19JTlQgPj0gMjEpIHsKICAgICAgICAgICAgZ2V0V2luZG93KCkuc2V0U3RhdHVzQmFyQ29sb3IoQ29sb3IucGFyc2VDb2xvcigiIzBCMTMyQiIpKTsKICAgICAgICB9CiAgICAgICAgaWYgKEJ1aWxkLlZFUlNJT04uU0RLX0lOVCA+PSAyMyAmJiBjaGVja1NlbGZQZXJtaXNzaW9uKE1hbmlmZXN0LnBlcm1pc3Npb24uQ0FNRVJBKSAhPSBQYWNrYWdlTWFuYWdlci5QRVJNSVNTSU9OX0dSQU5URUQpIHsKICAgICAgICAgICAgcmVxdWVzdFBlcm1pc3Npb25zKG5ldyBTdHJpbmdbXXtNYW5pZmVzdC5wZXJtaXNzaW9uLkNBTUVSQX0sIDEwMCk7CiAgICAgICAgfQogICAgICAgIHdlYlZpZXcgPSBuZXcgV2ViVmlldyh0aGlzKTsKICAgICAgICB3ZWJWaWV3LnNldEJhY2tncm91bmRDb2xvcihDb2xvci5wYXJzZUNvbG9yKCIjMEIxMzJCIikpOwogICAgICAgIFdlYlNldHRpbmdzIHMgPSB3ZWJWaWV3LmdldFNldHRpbmdzKCk7CiAgICAgICAgcy5zZXRKYXZhU2NyaXB0RW5hYmxlZCh0cnVlKTsKICAgICAgICBzLnNldERvbVN0b3JhZ2VFbmFibGVkKHRydWUpOwogICAgICAgIHMuc2V0QWxsb3dGaWxlQWNjZXNzKHRydWUpOwogICAgICAgIHdlYlZpZXcuc2V0V2ViVmlld0NsaWVudChuZXcgV2ViVmlld0NsaWVudCgpKTsKICAgICAgICB3ZWJWaWV3LnNldFdlYkNocm9tZUNsaWVudChuZXcgV2ViQ2hyb21lQ2xpZW50KCkgewogICAgICAgICAgICBAT3ZlcnJpZGUKICAgICAgICAgICAgcHVibGljIHZvaWQgb25QZXJtaXNzaW9uUmVxdWVzdChQZXJtaXNzaW9uUmVxdWVzdCByKSB7CiAgICAgICAgICAgICAgICByLmdyYW50KHIuZ2V0UmVzb3VyY2VzKCkpOwogICAgICAgICAgICB9CiAgICAgICAgICAgIEBPdmVycmlkZQogICAgICAgICAgICBwdWJsaWMgYm9vbGVhbiBvblNob3dGaWxlQ2hvb3NlcihXZWJWaWV3IHcsIFZhbHVlQ2FsbGJhY2s8VXJpW10+IGNiLCBGaWxlQ2hvb3NlclBhcmFtcyBwKSB7CiAgICAgICAgICAgICAgICBmaWxlUGF0aENhbGxiYWNrID0gY2I7CiAgICAgICAgICAgICAgICBJbnRlbnQgaSA9IG5ldyBJbnRlbnQoSW50ZW50LkFDVElPTl9HRVRfQ09OVEVOVCk7CiAgICAgICAgICAgICAgICBpLmFkZENhdGVnb3J5KEludGVudC5DQVRFR09SWV9PUEVOQUJMRSk7CiAgICAgICAgICAgICAgICBpLnNldFR5cGUoIiovKiIpOwogICAgICAgICAgICAgICAgc3RhcnRBY3Rpdml0eUZvclJlc3VsdChJbnRlbnQuY3JlYXRlQ2hvb3NlcihpLCAiU2VsZWN0IEZpbGUiKSwgMTAwMSk7CiAgICAgICAgICAgICAgICByZXR1cm4gdHJ1ZTsKICAgICAgICAgICAgfQogICAgICAgIH0pOwogICAgICAgIHNldENvbnRlbnRWaWV3KHdlYlZpZXcpOwogICAgICAgIHdlYlZpZXcubG9hZFVybCgiZmlsZTovLy9hbmRyb2lkX2Fzc2V0L2luZGV4Lmh0bWwiKTsKICAgIH0KCiAgICBAT3ZlcnJpZGUKICAgIHByb3RlY3RlZCB2b2lkIG9uQWN0aXZpdHlSZXN1bHQoaW50IHJlcSwgaW50IHJlcywgSW50ZW50IGRhdGEpIHsKICAgICAgICBpZiAocmVxID09IDEwMDEgJiYgZmlsZVBhdGhDYWxsYmFjayAhPSBudWxsKSB7CiAgICAgICAgICAgIFVyaVtdIHJlc3VsdHMgPSBudWxsOwogICAgICAgICAgICBpZiAocmVzID09IFJFU1VMVF9PSyAmJiBkYXRhICE9IG51bGwgJiYgZGF0YS5nZXREYXRhKCkgIT0gbnVsbCkgewogICAgICAgICAgICAgICAgcmVzdWx0cyA9IG5ldyBVcmlbXXtkYXRhLmdldERhdGEoKX07CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZmlsZVBhdGhDYWxsYmFjay5vblJlY2VpdmVWYWx1ZShyZXN1bHRzKTsKICAgICAgICAgICAgZmlsZVBhdGhDYWxsYmFjayA9IG51bGw7CiAgICAgICAgfQogICAgfQp9Cg==" | base64 -d > "$JAVA_FILE"
+          sed -i "s|PACKAGE_PLACEHOLDER|$PKG_NAME|" "$JAVA_FILE"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build APK with Gradle
+        run: |
+          ANDROID_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | xargs -n1 dirname | sort | head -n 1)
+          cd "$ANDROID_DIR"
+          if [ -f "./gradlew" ]; then chmod +x gradlew && ./gradlew assembleDebug; else gradle assembleDebug; fi
+          cp $(find . -name "*.apk" | head -n 1) $GITHUB_WORKSPACE/Orbit.apk
+
+      - name: Upload Orbit APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orbit-APK
+          path: Orbit.apk
